@@ -81,6 +81,7 @@ export default function PatientKiosk({ user }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showEmergency, setShowEmergency] = useState(false);
+  const [isEmergencyFastTrack, setIsEmergencyFastTrack] = useState(false);
   const slipRef = useRef(null);
   const headingRef = useRef(null);
   const cardRef = useRef(null);
@@ -210,6 +211,7 @@ export default function PatientKiosk({ user }) {
       fd.append('chiefComplaint', formData.chiefComplaint);
       fd.append('careMode', careMode); fd.append('symptoms', JSON.stringify(formData.symptoms));
       fd.append('interviewAnswers', JSON.stringify(answers));
+      fd.append('isEmergency', isEmergencyFastTrack ? 'true' : 'false');
       fileList.forEach(item => { if (item.file) fd.append('documents', item.file); });
       const res = await fetch(`${API_BASE}/api/intake/submit`, { method: 'POST', body: fd });
       const ct = res.headers.get('content-type') || '';
@@ -258,7 +260,7 @@ export default function PatientKiosk({ user }) {
         </p>
         <div style={{fontSize:"1.75rem",fontWeight:900,color:"var(--triage-red)",marginBottom:20,letterSpacing:".02em"}}>Emergency: 112</div>
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
-          <button type="button" onClick={() => { setShowEmergency(false); setStep(5); }} className="btn" style={{width:"100%",padding:"12px 18px",background:"var(--triage-red)",color:"#fff",fontWeight:800}}>
+          <button type="button" onClick={() => { setIsEmergencyFastTrack(true); setShowEmergency(false); setStep(5); }} className="btn" style={{width:"100%",padding:"12px 18px",background:"var(--triage-red)",color:"#fff",fontWeight:800}}>
             Fast-Track Emergency Token &rarr;
           </button>
           <button type="button" onClick={() => setShowEmergency(false)} className="btn btn-ghost" style={{width:"100%",padding:"11px 18px",fontSize:12}}>
@@ -272,8 +274,18 @@ export default function PatientKiosk({ user }) {
   if (completedSession) {
     const risk = (completedSession.triage?.risk_level || 'SAFE').toUpperCase();
     const redFlags = completedSession.triage?.red_flags || [];
-    const isRedAlert = risk === 'SEVERE' || risk === 'RED' || redFlags.length > 0 || completedSession.triage?.overall_condition_color === 'RED';
-    const riskColor = risk === 'SEVERE' ? 'bg-rose-100 text-rose-800 border-rose-300' : risk === 'MODERATE' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+    const isRedAlert =
+      risk === 'SEVERE' ||
+      risk === 'RED' ||
+      redFlags.length > 0 ||
+      completedSession.triage?.overall_condition_color === 'RED' ||
+      String(completedSession.tokenNumber || '').startsWith('EMG-') ||
+      isEmergencyFastTrack;
+    const riskColor = isRedAlert
+      ? 'badge-red'
+      : risk === 'MODERATE'
+        ? 'badge-amber'
+        : 'badge-green';
     return (
       <div style={{maxWidth:520,margin:"24px auto"}}>
         {/* ── RED ALERT PRIORITY BANNER AT TOP AFTER DIAGNOSIS ── */}
@@ -323,10 +335,39 @@ export default function PatientKiosk({ user }) {
             <div><h2 className="text-xl font-black serif-heading text-primary">VAIDYcare-AI</h2><p className="text-[10px] font-bold text-muted uppercase tracking-widest">Official OPD Appointment Slip</p></div>
             <span className="text-[10px] font-bold px-2 py-1  rounded text-secondary">{new Date().toLocaleDateString()}</span>
           </div>
-          <div className="my-5 p-5 rounded-2xl  border border-vaidy text-center">
-            <span className="text-[10px] font-extrabold text-accent tracking-widest uppercase">Queue Token Number</span>
-            <div className="text-4xl font-black serif-heading text-primary my-1">{completedSession.tokenNumber}</div>
-            <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase inline-block border ${riskColor}`}>Triage: {risk} Priority</span>
+          <div
+            style={{
+              margin: '20px 0',
+              padding: 20,
+              borderRadius: 18,
+              textAlign: 'center',
+              background: isRedAlert ? 'rgba(255, 77, 77, 0.14)' : 'var(--surface-2)',
+              border: `2px solid ${isRedAlert ? 'var(--triage-red)' : 'var(--border)'}`,
+              boxShadow: isRedAlert ? '0 0 28px rgba(255, 77, 77, 0.22)' : 'none',
+            }}
+          >
+            <span style={{
+              fontSize: 10,
+              fontWeight: 900,
+              letterSpacing: '.1em',
+              textTransform: 'uppercase',
+              color: isRedAlert ? 'var(--triage-red)' : 'var(--accent)',
+            }}>
+              {isRedAlert ? '🚨 Emergency Priority Token' : 'Queue Token Number'}
+            </span>
+            <div style={{
+              fontSize: '2.5rem',
+              fontWeight: 900,
+              fontFamily: 'var(--font-serif)',
+              color: isRedAlert ? 'var(--triage-red)' : 'var(--text-primary)',
+              margin: '4px 0',
+              letterSpacing: '.02em',
+            }}>
+              {completedSession.tokenNumber}
+            </div>
+            <span className={`badge ${riskColor}`} style={{ fontSize: 10.5, padding: '4px 12px' }}>
+              {isRedAlert ? '🚨 RED ALERT — IMMEDIATE PRIORITY' : `Triage: ${risk} Priority`}
+            </span>
           </div>
           <div className="space-y-1.5 text-xs border-y border-slate-100 py-3 mb-4">
             <div className="flex justify-between"><span className="text-muted font-semibold">Patient:</span><span className="font-extrabold">{formData.fullName}</span></div>
@@ -425,7 +466,7 @@ export default function PatientKiosk({ user }) {
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => setCareMode(opt.value)}
+                onClick={() => { setCareMode(opt.value); setIsEmergencyFastTrack(false); }}
                 className="care-mode-opt motion-card"
                 style={{
                   textAlign: 'left',

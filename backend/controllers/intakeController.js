@@ -46,12 +46,20 @@ exports.submitKioskSession = async (req, res) => {
     const rawPatientId = (typeof patientId !== 'undefined' && patientId) ? patientId : (req.body && req.body.patientId);
     const resolvedPatientId = (rawPatientId && String(rawPatientId).trim()) ? String(rawPatientId).trim() : generateWalkInId();
 
-    // 1. Generate Token Number (e.g., V-4821)
-    const tokenNumber = 'V-' + Math.floor(1000 + Math.random() * 9000);
+    const isEmergency =
+      req.body.isEmergency === 'true' ||
+      req.body.isEmergency === true ||
+      /^URGENT EMERGENCY/i.test(chiefComplaint || '');
+
+    // 1. Generate Token Number (EMG-XXXX for Emergency, V-XXXX for standard OPD)
+    const tokenNumber = (isEmergency ? 'EMG-' : 'V-') + Math.floor(1000 + Math.random() * 9000);
 
     // 2. Run Red Flag Detection on Chief Complaint & Answers
     const combinedText = `${chiefComplaint || ''} ${Object.values(parsedAnswers).join(' ')} ${parsedSymptoms.join(' ')}`;
     const redFlags = detectRedFlags(combinedText);
+    if (isEmergency && !redFlags.includes('Emergency Fast-Track Alert')) {
+      redFlags.unshift('Emergency Fast-Track Alert');
+    }
 
     // 3. Build Structured HPI (SOCRATES + AYUSH)
     const structuredHpi = buildStructuredSummary(parsedAnswers, careMode);
@@ -294,21 +302,26 @@ exports.submitKioskSession = async (req, res) => {
       .filter(Boolean)
       .join(' | ');
 
+    const finalRisk = isEmergency ? 'SEVERE' : overallRisk;
+    const finalRiskScore = isEmergency ? Math.max(highestRiskScore, 98) : highestRiskScore;
+    const finalCondition = isEmergency ? 'CRITICAL' : overallCondition;
+    const finalConditionColor = isEmergency ? 'RED' : overallConditionColor;
+
     const triageSummary = {
-      risk_level: overallRisk,
-      risk_score: highestRiskScore,
+      risk_level: finalRisk,
+      risk_score: finalRiskScore,
       red_flags: redFlags,
       suspected_diseases: uniqueDiseases,
       highlighted_keywords: Array.from(allKeywords),
       flagged_keywords: flaggedKeywords,
-      overall_condition: overallCondition,
-      overall_condition_color: overallConditionColor,
+      overall_condition: finalCondition,
+      overall_condition_color: finalConditionColor,
       document_count: uploadedDocuments.length,
       clinical_note: [
-        `${overallRisk} priority OPD intake.`,
-        `Care mode: ${careMode.toUpperCase()}.`,
+        `${finalRisk} priority OPD intake.`,
+        `Care mode: ${isEmergency ? 'EMERGENCY FAST-TRACK' : careMode.toUpperCase()}.`,
         `Red flags detected: ${redFlags.length}.`,
-        `AI condition assessment: ${overallCondition}.`,
+        `AI condition assessment: ${finalCondition}.`,
         uploadedDocuments.length > 0 ? `Documents analyzed: ${uploadedDocuments.length}. Findings: ${docSummaries || 'See documents tab'}.` : '',
         `Chief complaint: "${chiefComplaint}".`
       ].filter(Boolean).join(' ')
@@ -322,7 +335,7 @@ exports.submitKioskSession = async (req, res) => {
       age,
       gender,
       abhaId: abhaId || null,
-      riskLevel: overallRisk,
+      riskLevel: finalRisk,
       timestamp: new Date().toISOString()
     });
     const qrCodeBase64 = await QRCode.toDataURL(qrPayload);
