@@ -3,14 +3,26 @@ import PatientKiosk from './pages/PatientKiosk';
 import DoctorPortal from './pages/DoctorPortal';
 import AuthPage from './pages/AuthPage';
 import { useLanguage } from './context/LanguageContext';
-import { Contrast, LogOut, Globe, Activity, ArrowUp, ShieldCheck, Stethoscope, UserCheck } from 'lucide-react';
+import { Contrast, LogOut, Globe, Activity, ArrowUp, ShieldCheck, Stethoscope, UserCheck, Sun, Moon } from 'lucide-react';
 import { animateSplitText } from './utils/animations';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [highContrast, setHighContrast] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('vaidy_theme') || 'dark');
   const { lang, setLang, t, LANGUAGES } = useLanguage();
   const brandTitleRef = useRef(null);
+
+  useEffect(() => {
+    if (theme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    localStorage.setItem('vaidy_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
 
   useEffect(() => {
     if (currentUser && brandTitleRef.current) {
@@ -36,7 +48,7 @@ export default function App() {
   };
 
   if (!currentUser) {
-    return <AuthPage onLoginSuccess={(user) => setCurrentUser(user)} />;
+    return <AuthPage onLoginSuccess={(user) => setCurrentUser(user)} theme={theme} onToggleTheme={toggleTheme} />;
   }
 
   const isPatient = currentUser.role === 'PATIENT';
@@ -125,12 +137,25 @@ export default function App() {
                 }}
               >
                 {LANGUAGES.map(l => (
-                  <option key={l.code} value={l.code} style={{ background: '#18181d', color: '#f0ede8' }}>
+                  <option key={l.code} value={l.code} style={{ background: 'var(--surface-2)', color: 'var(--text-primary)' }}>
                     {l.native} ({l.code.toUpperCase()})
                   </option>
                 ))}
               </select>
             </div>
+
+            {/* Light / Dark theme toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="btn btn-ghost"
+              style={{ padding: '6px 10px', fontSize: 11, gap: 5 }}
+              title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+              aria-label="Toggle Light or Dark Theme"
+            >
+              {theme === 'dark' ? <Sun size={13} style={{ color: 'var(--accent)' }} /> : <Moon size={13} style={{ color: 'var(--accent)' }} />}
+              <span className="desktop-only">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            </button>
 
             {/* High-contrast toggle (desktop/tablet) */}
             <button
@@ -225,6 +250,15 @@ export default function App() {
             {isPatient ? <UserCheck size={13} /> : <Stethoscope size={13} />}
             {isPatient ? 'Kiosk' : 'Doctor'}
           </span>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="bottom-nav-pill"
+            style={{ fontSize: 10.5 }}
+          >
+            {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
           <button
             type="button"
             onClick={() => setHighContrast(!highContrast)}

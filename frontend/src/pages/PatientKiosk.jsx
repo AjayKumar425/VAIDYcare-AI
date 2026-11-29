@@ -567,30 +567,69 @@ export default function PatientKiosk({ user }) {
   if (step === 3 && currentQ) {
     const questionText = t(currentQ.key, currentQ.text);
     return (
-      <div style={{maxWidth:640,margin:"0 auto"}}>
-        <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
+      <div style={{maxWidth:740,margin:"0 auto"}}>
+        <div ref={cardRef} className="card" style={{padding:"clamp(20px, 4vw, 36px)"}}>
           <StepBar />
           <div className="mb-5">
             <div className="flex items-center justify-between text-xs font-bold text-muted mb-1.5">
               <span>{t('kiosk.clinicalInterview')} - {currentQ.section}</span>
               <span>{qIndex + 1} / {flow.length}</span>
             </div>
-            <div className="w-full  rounded-full h-2"><div className="bg-gradient-to-r from-clinical-500 to-brand-500 h-2 rounded-full transition-all duration-500" style={{width:`${progress}%`}} /></div>
+            <div style={{width:'100%',borderRadius:9999,height:6,background:'var(--surface-3)',overflow:'hidden'}}>
+              <div style={{width:`${progress}%`,height:'100%',borderRadius:9999,background:'var(--accent)',transition:'width 0.4s ease'}} />
+            </div>
           </div>
-          <div ref={qCardRef} className="bg-gradient-to-br from-clinical-50 to-slate-50 border border-clinical-100 rounded-2xl p-6 mb-5">
+          <div
+            ref={qCardRef}
+            style={{
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border)',
+              borderRadius: 20,
+              padding: 'clamp(16px, 3vw, 24px)',
+              marginBottom: 20,
+            }}
+          >
             <div className="flex items-start gap-3">
               <div className="flex-1">
-                <span className="text-[11px] font-extrabold text-accent uppercase tracking-wider">{currentQ.section}</span>
-                <h3 ref={headingRef} className="text-lg sm:text-xl font-black text-primary mt-1 leading-snug">{questionText}</h3>
+                <span className="text-label" style={{color:'var(--accent)'}}>{currentQ.section}</span>
+                <h3 ref={headingRef} style={{fontFamily:'var(--font-serif)',fontSize:'clamp(1.35rem, 2.5vw, 1.75rem)',color:'var(--text-primary)',marginTop:6,lineHeight:1.25}}>{questionText}</h3>
               </div>
-              <button onClick={speakQuestion} title="Read aloud" className="w-9 h-9 rounded-xl border border-vaidy flex items-center justify-center text-sm hover: shadow-sm transition font-bold">&#128266;</button>
+              <button
+                type="button"
+                onClick={speakQuestion}
+                title="Read aloud"
+                className="btn btn-surface"
+                style={{width:38,height:38,padding:0,borderRadius:12,flexShrink:0}}
+              >
+                &#128266;
+              </button>
             </div>
           </div>
           {currentQ.type === 'choice' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {currentQ.options.map(opt => (
-                <button key={opt} onClick={() => answerQuestion(opt)} className="px-4 py-3 text-sm font-semibold rounded-xl border-2 border-vaidy hover:border-clinical-400 hover:bg-clinical-50 text-secondary transition-all text-left flex items-center gap-2 group">
-                  <span className="w-4 h-4 rounded-full border-2 border-vaidy group-hover:border-clinical-500 transition-all flex-shrink-0" />{opt}
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => answerQuestion(opt)}
+                  className="motion-card"
+                  style={{
+                    padding:'13px 16px',
+                    fontSize:13.5,
+                    fontWeight:600,
+                    borderRadius:14,
+                    border:'1px solid var(--border)',
+                    background:'var(--surface-2)',
+                    color:'var(--text-primary)',
+                    textAlign:'left',
+                    display:'flex',
+                    alignItems:'center',
+                    gap:10,
+                    cursor:'pointer',
+                  }}
+                >
+                  <span style={{width:16,height:16,borderRadius:'50%',border:'1.5px solid var(--text-muted)',flexShrink:0}} />
+                  <span>{opt}</span>
                 </button>
               ))}
             </div>
@@ -600,18 +639,67 @@ export default function PatientKiosk({ user }) {
               <p className="text-xs text-muted mb-2 font-semibold">{t('Select all that apply:','सभी लागू विकल्प चुनें:')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {currentQ.options.map(opt => { const sel = multiSelected.includes(opt); return (
-                  <button key={opt} onClick={() => toggleMulti(opt)} className={`px-4 py-3 text-sm font-semibold rounded-xl border-2 transition-all text-left flex items-center gap-2 ${sel ? 'border-clinical-500 bg-clinical-50 text-clinical-800' : 'border-vaidy text-secondary hover:border-clinical-300'}`}>
-                    <span className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 text-[10px] transition-all ${sel ? 'bg-clinical-600 border-clinical-600 text-white' : 'border-vaidy'}`}>{sel ? 'v' : ''}</span>{opt}
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => toggleMulti(opt)}
+                    className="motion-card"
+                    style={{
+                      padding:'13px 16px',
+                      fontSize:13.5,
+                      fontWeight:600,
+                      borderRadius:14,
+                      border:`1.5px solid ${sel ? 'var(--accent)' : 'var(--border)'}`,
+                      background: sel ? 'var(--accent-dim)' : 'var(--surface-2)',
+                      color: sel ? 'var(--accent)' : 'var(--text-primary)',
+                      textAlign:'left',
+                      display:'flex',
+                      alignItems:'center',
+                      gap:10,
+                      cursor:'pointer',
+                    }}
+                  >
+                    <span style={{
+                      width:16,height:16,borderRadius:5,
+                      border:`1.5px solid ${sel ? 'var(--accent)' : 'var(--text-muted)'}`,
+                      background: sel ? 'var(--accent)' : 'transparent',
+                      color: sel ? 'var(--accent-text)' : 'transparent',
+                      display:'flex',alignItems:'center',justifyContent:'center',
+                      fontSize:10,fontWeight:800,flexShrink:0,
+                    }}>{sel ? '✓' : ''}</span>
+                    <span>{opt}</span>
                   </button>
                 );})}
               </div>
-              <button onClick={answerMulti} disabled={multiSelected.length === 0} className="w-full mt-3 py-3 rounded-2xl bg-clinical-600 text-white font-black text-sm disabled:opacity-40 hover:bg-clinical-700">Confirm Selection &rarr;</button>
+              <button
+                type="button"
+                onClick={answerMulti}
+                disabled={multiSelected.length === 0}
+                className="btn btn-primary"
+                style={{width:'100%',marginTop:14,opacity: multiSelected.length === 0 ? 0.45 : 1}}
+              >
+                Confirm Selection &rarr;
+              </button>
             </div>
           )}
           <div className="flex gap-2 mt-4">
-            <button onClick={() => startVoice(val => answerQuestion(val))} className={`flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-all ${isListening ? 'bg-rose-500 text-white border-rose-500 animate-pulse' : ' text-secondary border-vaidy hover:'}`}>{isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.answerVoice', 'Answer by Voice')}</button>
-            <button onClick={skipQuestion} className="px-4 py-2.5 rounded-xl text-xs font-bold text-muted border border-vaidy hover:">{t('kiosk.skip', 'Skip')}</button>
-            <button onClick={goBack} className="px-4 py-2.5 rounded-xl text-xs font-bold text-muted border border-vaidy hover:">{t('kiosk.back', 'Back')}</button>
+            <button
+              type="button"
+              onClick={() => startVoice(val => answerQuestion(val))}
+              className="btn"
+              style={{
+                flex:1,
+                fontSize:12,
+                padding:'10px 14px',
+                background: isListening ? 'rgba(255,77,77,0.16)' : 'var(--surface-2)',
+                color: isListening ? 'var(--triage-red)' : 'var(--text-primary)',
+                border: `1px solid ${isListening ? 'rgba(255,77,77,0.4)' : 'var(--border)'}`,
+              }}
+            >
+              {isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.answerVoice', '🎙 Answer by Voice')}
+            </button>
+            <button type="button" onClick={skipQuestion} className="btn btn-ghost" style={{padding:'10px 16px',fontSize:12}}>{t('kiosk.skip', 'Skip')}</button>
+            <button type="button" onClick={goBack} className="btn btn-ghost" style={{padding:'10px 16px',fontSize:12}}>{t('kiosk.back', 'Back')}</button>
           </div>
         </div>
       </div>

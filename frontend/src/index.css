@@ -36,6 +36,8 @@
   --border:        #252529;
   --border-soft:   rgba(255,255,255,0.06);
   --hairline:      rgba(255,255,255,0.08);
+  --nav-bg:        rgba(13,13,15,0.92);
+  --accent-text:   #0d0d0f;
 
   /* ── Typography Scale ── */
   --font-serif:  'Instrument Serif', 'Georgia', serif;
@@ -63,6 +65,46 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: dark;
+}
+
+/* ═══════════════════════════════════════════
+   LIGHT EDITORIAL THEME
+   ═══════════════════════════════════════════ */
+[data-theme="light"] {
+  --canvas:        #f5f4ef;
+  --surface-1:     #ffffff;
+  --surface-2:     #f0eee7;
+  --surface-3:     #e6e3da;
+  --surface-4:     #dcd8cc;
+  --overlay:       rgba(245,244,239,0.9);
+
+  --text-primary:   #111115;
+  --text-secondary: #4a4a52;
+  --text-muted:     #6e6e77;
+  --text-inverse:   #ffffff;
+
+  --accent:        #2e6f1e;
+  --accent-dim:    rgba(46, 111, 30, 0.10);
+  --accent-border: rgba(46, 111, 30, 0.30);
+  --accent-text:   #ffffff;
+
+  --triage-red:    #dc2626;
+  --triage-amber:  #d97706;
+  --triage-green:  #16a34a;
+
+  --clinical:      #0284c7;
+  --clinical-dim:  rgba(2, 132, 199, 0.10);
+
+  --border:        #dfdcd2;
+  --border-soft:   rgba(0,0,0,0.06);
+  --hairline:      rgba(0,0,0,0.08);
+  --nav-bg:        rgba(255,255,255,0.92);
+
+  --shadow-soft:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-card:  0 6px 24px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-glow:  0 0 32px rgba(46,111,30,0.08);
+
+  color-scheme: light;
 }
 
 /* ── Reset & Body ── */
@@ -172,10 +214,10 @@ code, pre {
 }
 .btn-primary {
   background: var(--accent);
-  color: var(--text-inverse);
+  color: var(--accent-text);
   padding: 11px 24px;
 }
-.btn-primary:hover { background: #d4fa78; transform: translateY(-1px); }
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .btn-primary:active { transform: translateY(0); }
 
 .btn-ghost {
@@ -184,7 +226,7 @@ code, pre {
   border: 1px solid var(--border);
   padding: 10px 22px;
 }
-.btn-ghost:hover { border-color: rgba(255,255,255,0.2); color: var(--text-primary); }
+.btn-ghost:hover { border-color: var(--accent-border); color: var(--text-primary); }
 
 .btn-surface {
   background: var(--surface-3);
@@ -293,7 +335,7 @@ code, pre {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(13,13,15,0.9);
+  background: var(--nav-bg);
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border-bottom: 1px solid var(--hairline);
@@ -372,6 +414,33 @@ code, pre {
   padding: 1.5rem;
 }
 
+/* ── Light/Dark safety overrides for any remaining Tailwind utility classes ── */
+:root:not([data-theme="light"]) .bg-clinical-50,
+:root:not([data-theme="light"]) .bg-clinical-50\/40,
+:root:not([data-theme="light"]) .from-clinical-50 {
+  background-color: var(--surface-2) !important;
+  background-image: none !important;
+}
+:root:not([data-theme="light"]) .bg-rose-50,
+:root:not([data-theme="light"]) .bg-red-50 {
+  background-color: rgba(255, 77, 77, 0.12) !important;
+  color: #fca5a5 !important;
+}
+:root:not([data-theme="light"]) .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  color: #fcd34d !important;
+}
+:root:not([data-theme="light"]) .bg-emerald-50 {
+  background-color: rgba(34, 197, 94, 0.12) !important;
+  color: #86efac !important;
+}
+:root:not([data-theme="light"]) .text-clinical-800 {
+  color: var(--accent) !important;
+}
+:root:not([data-theme="light"]) .hover\:bg-clinical-50:hover {
+  background-color: var(--surface-3) !important;
+}
+
 /* ── Print styles ── */
 @media print {
   body { background: #fff; color: #000; }
@@ -445,7 +514,7 @@ code, pre {
   position: sticky;
   bottom: 0;
   z-index: 90;
-  background: rgba(13, 13, 15, 0.92);
+  background: var(--nav-bg);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border-top: 1px solid var(--hairline);

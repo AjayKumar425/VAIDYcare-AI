@@ -3,7 +3,7 @@ import { API_BASE } from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { animateSplitText, animateTabTransition, animateStaggerCards, gsap } from '../utils/animations';
-import { Activity, Mic, Stethoscope, Leaf, FileText, ShieldCheck, Sparkles, ArrowRight, UserCheck } from 'lucide-react';
+import { Activity, Mic, Stethoscope, Leaf, FileText, ShieldCheck, Sparkles, ArrowRight, UserCheck, Sun, Moon } from 'lucide-react';
 
 const SHOWCASE_FEATURES = [
   {
@@ -48,7 +48,7 @@ const SHOWCASE_FEATURES = [
   },
 ];
 
-export default function AuthPage({ onLoginSuccess }) {
+export default function AuthPage({ onLoginSuccess, theme = 'dark', onToggleTheme }) {
   const { t } = useLanguage();
   const [isLogin, setIsLogin] = useState(true);
   const [role, setRole] = useState('PATIENT');
@@ -213,6 +213,19 @@ export default function AuthPage({ onLoginSuccess }) {
           {/* Right Controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LanguageSwitcher position="inline" variant="pill" />
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="btn btn-ghost"
+                style={{ padding: '6px 10px', fontSize: 11, gap: 5 }}
+                title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+                aria-label="Toggle Light or Dark Theme"
+              >
+                {theme === 'dark' ? <Sun size={13} style={{ color: 'var(--accent)' }} /> : <Moon size={13} style={{ color: 'var(--accent)' }} />}
+                <span className="desktop-only">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {

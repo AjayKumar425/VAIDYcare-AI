@@ -31,7 +31,7 @@ export default function LanguageSwitcher({ position = 'top-right', variant = 'de
         }}
       >
         {LANGUAGES.map(l => (
-          <option key={l.code} value={l.code} style={{ background: '#18181d', color: '#f0ede8' }}>
+          <option key={l.code} value={l.code} style={{ background: 'var(--surface-2)', color: 'var(--text-primary)' }}>
             {l.native} ({l.code.toUpperCase()})
           </option>
         ))}
