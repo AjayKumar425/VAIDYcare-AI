@@ -42,7 +42,7 @@ const AYUSH_FLOW = [
 
 const RED_FLAG_PATTERNS = [
   /chest pain/i, /can.t breathe/i, /difficulty breathing/i, /gasping/i,
-  /suicid/i, /self harm/i, /heavy bleeding/i, /coughing blood/i, /vomiting blood/i,
+  /suicid/i, /self harm/i, /internal bleeding/i, /heavy bleeding/i, /severe bleeding/i, /hemorrhage/i, /haemorrhage/i, /\bbleeding\b/i, /coughing blood/i, /vomiting blood/i,
   /unconscious/i, /fainted/i, /seizure/i, /severe abdominal pain/i, /slurred speech/i,
 ];
 function detectRedFlagFrontend(text) {

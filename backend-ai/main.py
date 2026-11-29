@@ -65,7 +65,10 @@ RED_KEYWORDS = [
     ("coughing blood",    "Haemoptysis",              "Pulmonary Haemorrhage / TB / Ca",       "R04.2",  "Respiratory",    0.95),
     ("vomiting blood",    "Haematemesis",             "Upper GI Haemorrhage",                  "K92.0",  "Gastrointestinal",0.96),
     ("blood in stool",    "Melaena / Haematochezia",  "Lower GI Haemorrhage",                  "K92.1",  "Gastrointestinal",0.94),
+    ("internal bleeding", "Internal Haemorrhage",     "Internal Bleeding / Hemorrhage",        "R58",    "Vascular",       0.98),
     ("heavy bleeding",    "Haemorrhage",              "Acute Bleeding Emergency",               "R58",    "Haematological", 0.95),
+    ("severe bleeding",   "Severe Haemorrhage",       "Acute Bleeding Emergency",               "R58",    "Haematological", 0.96),
+    ("bleeding",          "Active Bleeding",          "Hemorrhage / Trauma Assessment",         "R58",    "Haematological", 0.88),
     ("blood in urine",    "Haematuria",               "Renal Calculus / Bladder Ca / UTI",     "R31.9",  "Urological",     0.88),
     # ── Psychiatric ──────────────────────────────────────────────────────────
     ("suicid",            "Suicidal Ideation",        "Psychiatric Emergency",                  "R45.851","Psychiatric",    1.00),

@@ -5,7 +5,7 @@ const RED_FLAG_RULES = [
   { test: /(sudden|slurred speech|face.*droop|one side.*weak|numbness on one side)/i, needs: [], label: 'STROKE_FAST: Acute neurological deficit detected' },
   { test: /(can'"'"'t breathe|difficulty breathing|breathless at rest|gasping)/i, needs: [], label: 'RESPIRATORY_DISTRESS: Severe airway / oxygenation compromise' },
   { test: /(suicid|self harm|end my life|kill myself)/i, needs: [], label: 'PSYCH_EMERGENCY: Immediate mental health triage needed' },
-  { test: /(heavy bleeding|won'"'"'t stop bleeding|coughing blood|vomiting blood)/i, needs: [], label: 'HEMORRHAGE: Uncontrolled active bleeding' },
+  { test: /(internal bleeding|heavy bleeding|severe bleeding|uncontrolled bleeding|won'"'"'t stop bleeding|coughing blood|vomiting blood|hemorrhage|haemorrhage|\bbleeding\b)/i, needs: [], label: 'HEMORRHAGE: Internal or uncontrolled active bleeding' },
   { test: /(unconscious|fainted|passed out|seizure|fit)/i, needs: [], label: 'NEURO_CRITICAL: Loss of consciousness / active seizure' },
   { test: /(high fever).*(stiff neck|confusion)/i, needs: [], label: 'MENINGISM: High fever with neurological signs' },
   { test: /(severe abdominal pain|worst pain of my life)/i, needs: [], label: 'ACUTE_ABDOMEN: Severe acute abdominal pain' },
