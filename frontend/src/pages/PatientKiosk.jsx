@@ -228,7 +228,7 @@ export default function PatientKiosk({ user, onOpenAccount }) {
       const res = await fetch(`${API_BASE}/api/intake/submit`, { method: 'POST', body: fd });
       const ct = res.headers.get('content-type') || '';
       if (!ct.includes('application/json')) {
-        throw new Error(`Server returned ${res.status} (${ct || 'non-JSON'}). Render may be restarting after deploy — please wait 20–30s and click Submit again.`);
+        throw new Error(`Server (${API_BASE || window.location.origin}) returned ${res.status} (${ct || 'non-JSON'}). Please retry in 20–30s.`);
       }
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || data.error || 'Submission failed.');
