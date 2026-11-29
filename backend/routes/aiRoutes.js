@@ -4,7 +4,7 @@ const axios = require('axios');
 const multer = require('multer');
 const FormData = require('form-data');
 
-const PYTHON_AI_URL = 'http://localhost:8000';
+const PYTHON_AI_URL = process.env.PYTHON_AI_URL || 'http://localhost:8000';
 const upload = multer();
 
 router.post('/analyze-complaint', async (req, res) => {

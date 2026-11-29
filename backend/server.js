@@ -53,6 +53,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/intake', intakeRoutes);
 app.use('/api/doctor', doctorRoutes);
+app.use('/api/ai', aiRoutes);
 app.use('/api/ai-proxy', aiRoutes);
 
 // Global Error Handler
