@@ -470,9 +470,10 @@ Respond ONLY with valid raw JSON (no markdown, no code fences):
 `;
 
   // ── Step 1: Iterate through Gemini API Keys ─────────────────────────────────
-  if (geminiKeys.length > 0) {
-    for (let keyIdx = 0; keyIdx < geminiKeys.length; keyIdx++) {
-      const currentKey = geminiKeys[keyIdx];
+  const currentGeminiKeys = getGeminiKeys();
+  if (currentGeminiKeys.length > 0) {
+    for (let keyIdx = 0; keyIdx < currentGeminiKeys.length; keyIdx++) {
+      const currentKey = currentGeminiKeys[keyIdx];
       const keyLabel = keyIdx === 0 ? 'Primary' : `Fallback #${keyIdx}`;
       const genAI = new GoogleGenerativeAI(currentKey);
 
