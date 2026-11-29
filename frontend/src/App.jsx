@@ -230,12 +230,13 @@ export default function App() {
         </div>
       </header>
 
-      {/* ── MAIN CONTENT (Full Webpage Width) ── */}
+      {/* ── MAIN CONTENT (Balanced Editorial Container) ── */}
       <main style={{
         flex: 1,
         width: '100%',
+        maxWidth: 1140,
         margin: '0 auto',
-        padding: 'clamp(14px, 2vw, 28px)',
+        padding: 'clamp(14px, 2.2vw, 28px)',
         boxSizing: 'border-box',
       }}>
         {showAccount ? (
