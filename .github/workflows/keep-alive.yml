@@ -1,16 +1,18 @@
-name: Keep Render Backend Awake
+name: Keep Render Backend Warm
 
 on:
   schedule:
-    # Runs every 10 minutes (prevents Render 15-minute inactivity spin-down)
+    # Ping every 10 minutes to prevent Render free tier 15-minute idle sleep
     - cron: '*/10 * * * *'
   workflow_dispatch:
 
 jobs:
-  ping:
+  ping-backend:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Render Backend Health Check
+      - name: Ping VAIDYcare-AI Render Health Endpoint
         run: |
-          curl -s -f --max-time 90 https://vaidycare-ai.onrender.com/health || echo "Waking up..."
-
+          echo "Pinging Render backend..."
+          curl -fsSL --max-time 65 --retry 2 "https://vaidycare-ai.onrender.com/health"
+          echo ""
+          echo "Backend is awake!"
