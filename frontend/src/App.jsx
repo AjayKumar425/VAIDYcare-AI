@@ -3,7 +3,7 @@ import PatientKiosk from './pages/PatientKiosk';
 import DoctorPortal from './pages/DoctorPortal';
 import AuthPage from './pages/AuthPage';
 import { useLanguage } from './context/LanguageContext';
-import { Contrast } from 'lucide-react';
+import { Contrast, LogOut, Globe } from 'lucide-react';
 import { animateSplitText, gsap } from './utils/animations';
 
 export default function App() {
@@ -40,95 +40,148 @@ export default function App() {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col ${highContrast ? 'bg-slate-900 text-white accessibility-mode' : 'bg-slate-50 text-slate-900'}`}>
-      {/* Top Navbar with VAIDYcare-AI Branding */}
-      <header className={`sticky top-0 z-50 transition-all duration-200 shadow-sm ${
-        highContrast 
-          ? 'bg-slate-950 border-b-2 border-amber-400' 
-          : 'bg-white/85 backdrop-blur-md border-b border-slate-200/80'
-      }`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-clinical-600 to-brand-500 flex items-center justify-center shadow-md shadow-clinical-500/20 text-white font-black font-heading text-xl tracking-wider">
+    <div
+      className={highContrast ? 'accessibility-mode' : ''}
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        background: 'var(--canvas)',
+        color: 'var(--text-primary)',
+      }}
+    >
+      {/* ── Top Navbar ── */}
+      <header className="vaidy-nav">
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          
+          {/* Logo + Brand */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{
+              width: 40, height: 40, borderRadius: 12,
+              background: 'var(--accent)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontFamily: 'var(--font-serif)', fontWeight: 900, fontSize: 18,
+              color: '#0d0d0f', letterSpacing: '-0.03em', flexShrink: 0,
+              boxShadow: '0 0 20px rgba(200,245,100,0.25)'
+            }}>
               V+
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span ref={brandTitleRef} className={`text-xl font-black font-heading tracking-tight ${
-                  highContrast 
-                    ? 'text-white' 
-                    : 'bg-gradient-to-r from-slate-900 via-clinical-900 to-clinical-700 bg-clip-text text-transparent'
-                }`}>
-                  VAIDY<span className={highContrast ? 'text-sky-400' : 'text-clinical-600'}>care</span><span className={highContrast ? 'text-emerald-400' : 'text-brand-600'}>-AI</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  ref={brandTitleRef}
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontSize: '1.15rem',
+                    fontWeight: 700,
+                    color: 'var(--text-primary)',
+                    letterSpacing: '-0.03em',
+                    lineHeight: 1.1,
+                  }}
+                >
+                  VAIDY<span style={{ color: 'var(--accent)' }}>care</span>-AI
                 </span>
-                <span className={`text-[10px] uppercase font-extrabold tracking-widest px-2.5 py-0.5 rounded-full ${
-                  highContrast 
-                    ? 'bg-amber-400/20 text-amber-300 border border-amber-400/50' 
-                    : 'bg-clinical-100 text-clinical-700 border border-clinical-200'
-                }`}>
+                <span className="badge badge-accent" style={{ fontSize: 9, padding: '2px 8px' }}>
                   {currentUser.role === 'PATIENT' ? t('auth.patientKiosk') : t('auth.doctorDesk')}
                 </span>
               </div>
-              <p className={`text-[11px] font-medium ${highContrast ? 'text-slate-300' : 'text-slate-400'}`}>{t('app.subtitle')}</p>
+              <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1, fontWeight: 500 }}>
+                {t('app.subtitle')}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            <div className="hidden sm:flex flex-col text-right">
-              <span className={`text-xs font-bold ${highContrast ? 'text-white' : 'text-slate-700'}`}>{currentUser.name}</span>
-              <span className={`text-[11px] ${highContrast ? 'text-slate-300' : 'text-slate-400'}`}>{currentUser.email}</span>
+          {/* Right controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {/* User info */}
+            <div style={{ display: 'none', flexDirection: 'column', alignItems: 'flex-end', marginRight: 4 }} className="sm-flex">
+              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{currentUser.name}</span>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{currentUser.email}</span>
             </div>
-            
-            <select 
-              value={lang} 
-              onChange={(e) => setLang(e.target.value)}
-              className={`border text-xs font-bold rounded-xl px-2.5 py-1.5 outline-none transition-colors ${
-                highContrast 
-                  ? 'bg-slate-900 border-amber-400/80 text-white focus:ring-2 focus:ring-amber-400' 
-                  : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {LANGUAGES.map(l => (
-                <option key={l.code} value={l.code} className={highContrast ? 'bg-slate-900 text-white' : ''}>{l.native} ({l.code.toUpperCase()})</option>
-              ))}
-            </select>
 
+            {/* Language selector */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Globe size={12} style={{ color: 'var(--text-muted)' }} />
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+                style={{
+                  background: 'var(--surface-3)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--text-secondary)',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  borderRadius: 8,
+                  padding: '4px 8px',
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                {LANGUAGES.map(l => (
+                  <option key={l.code} value={l.code} style={{ background: 'var(--surface-3)' }}>
+                    {l.native} ({l.code.toUpperCase()})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* High-contrast toggle */}
             <button
               type="button"
               onClick={() => setHighContrast(!highContrast)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-sm whitespace-nowrap ${
-                highContrast 
-                  ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-amber-500/20 ring-2 ring-amber-300/60' 
-                  : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 hover:text-slate-900'
-              }`}
-              title={highContrast ? 'Accessibility Mode (Active): Click to return to standard view' : 'Accessibility Mode: Click for High Contrast & Large Text'}
-              aria-label="Toggle High Contrast and Accessibility Mode"
+              className={`btn btn-ghost`}
+              style={{
+                padding: '6px 10px',
+                fontSize: 11,
+                gap: 4,
+                background: highContrast ? 'var(--accent)' : undefined,
+                color: highContrast ? '#0d0d0f' : undefined,
+                borderColor: highContrast ? 'var(--accent)' : undefined,
+              }}
+              title={highContrast ? 'Accessibility Mode Active' : 'Enable Accessibility Mode'}
+              aria-label="Toggle High Contrast"
             >
-              <Contrast className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="font-mono text-[11px] font-bold">Aa{highContrast ? '-' : '+'}</span>
+              <Contrast size={12} />
+              <span style={{ fontFamily: 'monospace', fontWeight: 700 }}>Aa{highContrast ? '−' : '+'}</span>
             </button>
+
+            {/* Sign out */}
             <button
               onClick={handleLogout}
-              className={`px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-sm whitespace-nowrap ${
-                highContrast 
-                  ? 'bg-rose-950/70 border-rose-500 text-rose-200 hover:bg-rose-900 hover:text-white' 
-                  : 'border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50'
-              }`}
+              className="btn btn-ghost"
+              style={{ padding: '6px 12px', fontSize: 11, gap: 4 }}
             >
+              <LogOut size={12} />
               {t('app.signOut', 'Sign Out')}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+      {/* ── Main Content ── */}
+      <main style={{ flex: 1, maxWidth: 1280, width: '100%', margin: '0 auto', padding: '24px 24px' }}>
         {currentUser.role === 'PATIENT' ? (
           <PatientKiosk user={currentUser} />
         ) : (
           <DoctorPortal doctor={currentUser} />
         )}
       </main>
+
+      {/* ── Footer ── */}
+      <footer style={{
+        borderTop: '1px solid var(--hairline)',
+        padding: '12px 24px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+      }}>
+        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          © 2025 VAIDYcare-AI · AI-Powered Clinical Triage · For demonstration purposes only
+        </span>
+        <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--border)' }} />
+        <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600 }}>v2.0</span>
+      </footer>
     </div>
   );
 }

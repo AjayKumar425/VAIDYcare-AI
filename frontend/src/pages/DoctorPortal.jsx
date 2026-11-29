@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { API_BASE } from '../utils/api';
 import PrescriptionScanner from '../components/PrescriptionScanner';
@@ -39,7 +39,7 @@ const SYSTEM_ICONS = {
   Metabolic:        { icon: '⚡', color: 'text-yellow-600',  bg: 'bg-yellow-50',  border: 'border-yellow-200' },
   Ophthalmological: { icon: '◉', color: 'text-blue-600',    bg: 'bg-blue-50',    border: 'border-blue-200'   },
   Preventive:       { icon: '✓', color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200'},
-  General:          { icon: '○', color: 'text-slate-600',   bg: 'bg-slate-50',   border: 'border-slate-200'  },
+  General:          { icon: '○', color: 'text-secondary',   bg: '',   border: 'border-vaidy'  },
 };
 
 const PRIORITY_STYLES = {
@@ -201,7 +201,7 @@ function KeywordPanel({ keywords = [], overallCondition = 'STABLE', overallColor
   const headerBg = overallColor === 'RED' ? 'from-rose-600 to-rose-700' : overallColor === 'YELLOW' ? 'from-amber-500 to-amber-600' : 'from-emerald-600 to-emerald-700';
 
   return (
-    <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+    <div className="rounded-2xl border border-vaidy overflow-hidden shadow-sm">
 
       {/* ── Header bar ──────────────────────────────────────────────────── */}
       <div className={`bg-gradient-to-r ${headerBg} px-4 py-2.5`}>
@@ -229,7 +229,7 @@ function KeywordPanel({ keywords = [], overallCondition = 'STABLE', overallColor
         <div className="mt-2 flex items-center gap-2">
           <div className="flex-1 h-1.5 bg-white/30 rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full bg-white transition-all duration-700"
+              className="h-full rounded-full transition-all duration-700"
               style={{ width: `${overallColor === 'RED' ? 95 : overallColor === 'YELLOW' ? 55 : 15}%` }}
             />
           </div>
@@ -240,16 +240,16 @@ function KeywordPanel({ keywords = [], overallCondition = 'STABLE', overallColor
       </div>
 
       {/* ── View toggle ──────────────────────────────────────────────────── */}
-      <div className="flex gap-1 p-2 bg-slate-50 border-b border-slate-100">
+      <div className="flex gap-1 p-2  border-b border-slate-100">
         <button
           onClick={() => setView('system')}
-          className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all ${view === 'system' ? 'bg-white text-slate-800 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'}`}
+          className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all ${view === 'system' ? 'text-primary shadow-sm border border-vaidy' : 'text-muted hover:text-secondary'}`}
         >
           By Organ System
         </button>
         <button
           onClick={() => setView('priority')}
-          className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all ${view === 'priority' ? 'bg-white text-slate-800 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'}`}
+          className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all ${view === 'priority' ? 'text-primary shadow-sm border border-vaidy' : 'text-muted hover:text-secondary'}`}
         >
           By Priority
         </button>
@@ -265,18 +265,18 @@ function KeywordPanel({ keywords = [], overallCondition = 'STABLE', overallColor
 
       {/* ── SYSTEM VIEW ─────────────────────────────────────────────────── */}
       {view === 'system' && (
-        <div className="p-3 bg-white space-y-2.5">
+        <div className="p-3 space-y-2.5">
           {sortedSystems.map(([system, kws]) => {
             const sysStyle = SYSTEM_ICONS[system] || SYSTEM_ICONS.General;
             const hasRed    = kws.some(k => k.priority === 'RED');
             const hasYellow = kws.some(k => k.priority === 'YELLOW');
-            const systemBorder = hasRed ? 'border-rose-200 bg-rose-50/30' : hasYellow ? 'border-amber-200 bg-amber-50/20' : 'border-slate-100 bg-slate-50/40';
+            const systemBorder = hasRed ? 'border-rose-200 bg-rose-50/30' : hasYellow ? 'border-amber-200 bg-amber-50/20' : 'border-slate-100 /40';
             return (
               <div key={system} className={`rounded-xl border p-3 ${systemBorder}`}>
                 {/* System header */}
                 <div className="flex items-center gap-1.5 mb-2">
                   <span className={`text-sm font-black ${sysStyle.color}`}>{sysStyle.icon}</span>
-                  <span className="text-[10px] font-black text-slate-700 uppercase tracking-wide">{system}</span>
+                  <span className="text-[10px] font-black text-secondary uppercase tracking-wide">{system}</span>
                   {hasRed && <span className="text-[9px] font-black text-rose-600 bg-rose-100 px-1.5 py-0.5 rounded-full">CRITICAL</span>}
                   {!hasRed && hasYellow && <span className="text-[9px] font-black text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-full">MODERATE</span>}
                 </div>
@@ -310,7 +310,7 @@ function KeywordPanel({ keywords = [], overallCondition = 'STABLE', overallColor
                   <div className="mt-2 pt-2 border-t border-white/60">
                     <div className="flex flex-wrap gap-1">
                       {[...new Set(kws.filter(k => k.suspected_disease && k.priority !== 'GREEN').map(k => k.suspected_disease))].map((disease, di) => (
-                        <span key={di} className="text-[9px] font-bold px-2 py-0.5 bg-white/80 text-slate-600 rounded-full border border-slate-200">
+                        <span key={di} className="text-[9px] font-bold px-2 py-0.5 bg-white/80 text-secondary rounded-full border border-vaidy">
                           {disease}
                         </span>
                       ))}
@@ -325,7 +325,7 @@ function KeywordPanel({ keywords = [], overallCondition = 'STABLE', overallColor
 
       {/* ── PRIORITY VIEW ────────────────────────────────────────────────── */}
       {view === 'priority' && (
-        <div className="p-3 bg-white space-y-2">
+        <div className="p-3 space-y-2">
           {/* RED */}
           {redKws.length > 0 && (
             <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3">
@@ -383,7 +383,7 @@ function KeywordPanel({ keywords = [], overallCondition = 'STABLE', overallColor
 
       {/* Footer */}
       <div className="px-3 pb-2 bg-white">
-        <p className="text-[9px] text-slate-400 font-semibold">
+        <p className="text-[9px] text-muted font-semibold">
           Hover any keyword for suspected disease, ICD-10 code &amp; ML confidence score. Click "Export" to copy clinical summary.
         </p>
       </div>
@@ -447,7 +447,7 @@ function ImageViewerModal({ image, onClose }) {
                   </span>
                 )}
               </div>
-              <span className="text-[10px] text-slate-400 font-semibold">Patient Uploaded Medical Scan Viewer</span>
+              <span className="text-[10px] text-muted font-semibold">Patient Uploaded Medical Scan Viewer</span>
             </div>
           </div>
 
@@ -456,18 +456,18 @@ function ImageViewerModal({ image, onClose }) {
             {/* Zoom Out */}
             <button
               onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 active:scale-95 transition-all"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-muted border border-slate-700 active:scale-95 transition-all"
               title="Zoom Out"
             >
               −
             </button>
-            <span className="text-[11px] font-mono px-1.5 text-slate-300 font-black min-w-[45px] text-center">
+            <span className="text-[11px] font-mono px-1.5 text-muted font-black min-w-[45px] text-center">
               {Math.round(zoom * 100)}%
             </span>
             {/* Zoom In */}
             <button
               onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 active:scale-95 transition-all"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-muted border border-slate-700 active:scale-95 transition-all"
               title="Zoom In"
             >
               +
@@ -475,7 +475,7 @@ function ImageViewerModal({ image, onClose }) {
             {/* Reset Zoom */}
             <button
               onClick={() => { setZoom(1); setRotation(0); setInverted(false); }}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 border border-slate-700 active:scale-95 transition-all"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-muted border border-slate-700 active:scale-95 transition-all"
               title="Reset Zoom & Rotation"
             >
               Reset
@@ -484,7 +484,7 @@ function ImageViewerModal({ image, onClose }) {
             {/* Rotate */}
             <button
               onClick={() => setRotation((r) => (r + 90) % 360)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 border border-slate-700 active:scale-95 transition-all"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-muted border border-slate-700 active:scale-95 transition-all"
               title="Rotate 90°"
             >
               ↻ Rotate
@@ -496,7 +496,7 @@ function ImageViewerModal({ image, onClose }) {
               className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                 inverted
                   ? 'bg-amber-400 text-slate-950 border-amber-300 font-black shadow-sm'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                  : 'bg-slate-800 hover:bg-slate-700 text-muted border-slate-700'
               }`}
               title="Invert Image (X-ray Film View)"
             >
@@ -543,9 +543,9 @@ function ImageViewerModal({ image, onClose }) {
         </div>
 
         {/* Footer info bar */}
-        <div className="px-5 py-2 border-t border-slate-800/80 bg-slate-950 text-slate-400 text-[10px] flex items-center justify-between">
-          <span>Tip: Click and drag, use zoom buttons, or press <kbd className="bg-slate-800 px-1 py-0.5 rounded text-slate-300 font-mono">ESC</kbd> to exit viewer.</span>
-          <span className="font-mono text-slate-500 max-w-xs truncate">{imageUrl}</span>
+        <div className="px-5 py-2 border-t border-slate-800/80 bg-slate-950 text-muted text-[10px] flex items-center justify-between">
+          <span>Tip: Click and drag, use zoom buttons, or press <kbd className="bg-slate-800 px-1 py-0.5 rounded text-muted font-mono">ESC</kbd> to exit viewer.</span>
+          <span className="font-mono text-muted max-w-xs truncate">{imageUrl}</span>
         </div>
       </div>
     </div>
@@ -769,7 +769,7 @@ export default function DoctorPortal({ doctor }) {
     if (t.includes('BIOCHEM') || t.includes('LIPID') || t.includes('LFT') || t.includes('KFT')) return { label: 'Biochemistry Panel', color: 'bg-teal-50 text-teal-700 border-teal-200' };
     if (t.includes('RX') || t.includes('PRESCRIPTION')) return { label: 'Prescription (Rx)', color: 'bg-amber-50 text-amber-700 border-amber-200' };
     if (t.includes('ECG') || t.includes('CARDIOLOGY')) return { label: 'Cardiology / ECG', color: 'bg-purple-50 text-purple-700 border-purple-200' };
-    return { label: 'Clinical Record', color: 'bg-slate-100 text-slate-700 border-slate-200' };
+    return { label: 'Clinical Record', color: ' text-secondary border-vaidy' };
   };
 
   const getFindingFlagStyle = (flag) => {
@@ -827,7 +827,7 @@ export default function DoctorPortal({ doctor }) {
   const answerFlagStyles = {
     RED:    { card: 'bg-rose-50 border-rose-200',   label: 'text-rose-400',   value: 'text-rose-800',   dot: 'bg-rose-500 animate-pulse', badge: 'bg-rose-100 text-rose-700 border-rose-300' },
     YELLOW: { card: 'bg-amber-50 border-amber-200', label: 'text-amber-500',  value: 'text-amber-900',  dot: 'bg-amber-400', badge: 'bg-amber-100 text-amber-700 border-amber-300' },
-    GREEN:  { card: 'bg-emerald-50/60 border-emerald-100', label: 'text-emerald-500', value: 'text-slate-800', dot: 'bg-emerald-400', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    GREEN:  { card: 'bg-emerald-50/60 border-emerald-100', label: 'text-emerald-500', value: 'text-primary', dot: 'bg-emerald-400', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   };
 
   const riskColor = triage.risk_level === 'SEVERE' ? 'bg-rose-100 text-rose-800 border-rose-300' : triage.risk_level === 'MODERATE' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
@@ -836,25 +836,25 @@ export default function DoctorPortal({ doctor }) {
     <div className="space-y-5">
 
       {/* ── SEARCH HEADER ─────────────────────────────────────────────── */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-3xl border border-vaidy/80 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-extrabold text-clinical-600 tracking-widest uppercase">OPD Physician Desk</span>
-          <h2 className="text-2xl font-black font-heading text-slate-900 tracking-tight">Clinical Diagnostic Console</h2>
+          <span className="text-[11px] font-extrabold text-accent tracking-widest uppercase">OPD Physician Desk</span>
+          <h2 className="text-2xl font-black serif-heading text-primary tracking-tight">Clinical Diagnostic Console</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button onClick={() => setScannerOpen(!scannerOpen)} className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all flex items-center gap-2 shadow-sm ${scannerOpen ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+          <button onClick={() => setScannerOpen(!scannerOpen)} className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all flex items-center gap-2 shadow-sm ${scannerOpen ? 'bg-rose-600 text-white' : ' text-secondary border border-vaidy'}`}>
             {scannerOpen ? 'X Close Camera' : 'Scan QR Slip'}
           </button>
-          <input placeholder="Token (e.g. V-4821)" value={tokenInput} onChange={e => setTokenInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchEncounter()} className="w-48 px-4 py-2.5 text-sm font-mono font-bold rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white outline-none uppercase text-slate-800 placeholder:text-slate-400" />
+          <input placeholder="Token (e.g. V-4821)" value={tokenInput} onChange={e => setTokenInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchEncounter()} className="w-48 px-4 py-2.5 text-sm font-mono font-bold rounded-2xl border border-vaidy  focus:outline-none uppercase text-primary placeholder:text-muted" />
           <button onClick={() => fetchEncounter()} disabled={loading} className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-clinical-600 to-clinical-700 text-white text-xs font-extrabold shadow-md">{loading ? 'Loading...' : 'Load Case'}</button>
         </div>
       </div>
 
       {scannerOpen && (
-        <div className="bg-white rounded-3xl border-2 border-clinical-400 p-6 shadow-xl max-w-md mx-auto text-center">
-          <h3 className="text-base font-extrabold font-heading text-slate-900 mb-1">Align Patient QR Slip in Viewfinder</h3>
-          <p className="text-xs text-slate-400 mb-4">Point camera at the QR code on the patient slip</p>
-          <div id="qr-reader-container" className="rounded-2xl overflow-hidden border border-slate-200"></div>
+        <div className="rounded-3xl border-2 border-clinical-400 p-6 shadow-xl max-w-md mx-auto text-center">
+          <h3 className="text-base font-extrabold serif-heading text-primary mb-1">Align Patient QR Slip in Viewfinder</h3>
+          <p className="text-xs text-muted mb-4">Point camera at the QR code on the patient slip</p>
+          <div id="qr-reader-container" className="rounded-2xl overflow-hidden border border-vaidy"></div>
         </div>
       )}
 
@@ -864,7 +864,7 @@ export default function DoctorPortal({ doctor }) {
       {/* ── PATIENT CARD ───────────────────────────────────────────────── */}
       {data && (
         <div className="space-y-4">
-          <div ref={patientBannerRef} className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+          <div ref={patientBannerRef} className="rounded-3xl border border-vaidy/80 p-5 sm:p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-clinical-500 to-brand-500 flex items-center justify-center text-white font-black text-xl shadow-md flex-shrink-0">
@@ -872,26 +872,26 @@ export default function DoctorPortal({ doctor }) {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black font-heading text-slate-900">{patient.full_name || 'Patient'}</h3>
+                    <h3 className="text-xl font-black serif-heading text-primary">{patient.full_name || 'Patient'}</h3>
                     {careMode === 'ayush' && <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-black border border-emerald-200">AYUSH OPD</span>}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="text-xs text-slate-400 font-bold">{patient.age}Y - {patient.gender}</span>
-                    {patient.phone && <span className="text-xs text-slate-400 font-bold">Ph: {patient.phone}</span>}
+                    <span className="text-xs text-muted font-bold">{patient.age}Y - {patient.gender}</span>
+                    {patient.phone && <span className="text-xs text-muted font-bold">Ph: {patient.phone}</span>}
                     {patient.abha_id && <span className="text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md font-bold">ABHA: {patient.abha_id}</span>}
                   </div>
-                  <div className="mt-1 text-xs text-slate-600 font-semibold">"{encounter.chief_complaint}"</div>
+                  <div className="mt-1 text-xs text-secondary font-semibold">"{encounter.chief_complaint}"</div>
                   {parsedSymptoms.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
-                      {parsedSymptoms.map((s, i) => <span key={i} className="text-[10px] font-bold px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full border border-slate-200">{s}</span>)}
+                      {parsedSymptoms.map((s, i) => <span key={i} className="text-[10px] font-bold px-2 py-0.5  text-secondary rounded-full border border-vaidy">{s}</span>)}
                     </div>
                   )}
                 </div>
               </div>
               <div className="flex flex-col items-end gap-2">
                 <div className="text-center bg-slate-900 text-white rounded-2xl px-5 py-3 shadow-md">
-                  <span className="text-[10px] font-black uppercase tracking-widest block text-slate-400">Token</span>
-                  <span className="text-2xl font-black font-heading">{encounter.token_number || tokenInput}</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest block text-muted">Token</span>
+                  <span className="text-2xl font-black serif-heading">{encounter.token_number || tokenInput}</span>
                 </div>
                 <span className={`text-[11px] font-black px-3 py-1 rounded-full uppercase border tracking-wide ${riskColor}`}>
                   {triage.risk_level || 'SAFE'} RISK
@@ -901,7 +901,7 @@ export default function DoctorPortal({ doctor }) {
           </div>
 
           {/* ── TABS ─────────────────────────────────────────────────────── */}
-          <div className="flex flex-wrap gap-1 bg-white border border-slate-200 rounded-2xl p-1 shadow-sm">
+          <div className="flex flex-wrap gap-1 border border-vaidy rounded-2xl p-1 shadow-sm">
             {[
               {id:'summary',label:'Clinical Summary'},
               {id:'report',label:'Essential Report'},
@@ -920,7 +920,7 @@ export default function DoctorPortal({ doctor }) {
                       : tab.id === 'soap' ? 'bg-gradient-to-r from-clinical-600 to-teal-600 text-white shadow-sm'
                       : tab.id === 'ehr' ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
                       : 'bg-clinical-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                    : 'text-muted hover:text-primary hover:'
                 }`}>{tab.label}</button>
             ))}
           </div>
@@ -931,15 +931,15 @@ export default function DoctorPortal({ doctor }) {
             {activeTab === 'summary' && (
             <div className="space-y-4">
               {/* Triage banner */}
-              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+              <div className="rounded-3xl border border-vaidy/80 p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-black text-clinical-600 uppercase tracking-wider">AI Triage Summary</span>
+                  <span className="text-[11px] font-black text-accent uppercase tracking-wider">AI Triage Summary</span>
                   <div className="flex gap-2">
                     {!editMode ? (
-                      <button onClick={() => setEditMode(true)} className="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-slate-100 text-slate-700 border border-slate-200 hover:bg-clinical-50 hover:border-clinical-200 hover:text-clinical-700 transition-all">Edit Summary</button>
+                      <button onClick={() => setEditMode(true)} className="px-3 py-1.5 text-xs font-extrabold rounded-xl  text-secondary border border-vaidy hover:bg-clinical-50 hover:border-clinical-200 hover:text-accent transition-all">Edit Summary</button>
                     ) : (
                       <>
-                        <button onClick={() => setEditMode(false)} className="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50">Cancel</button>
+                        <button onClick={() => setEditMode(false)} className="px-3 py-1.5 text-xs font-bold rounded-xl border border-vaidy text-muted hover:">Cancel</button>
                         <button onClick={saveEdits} disabled={saving} className="px-4 py-1.5 text-xs font-extrabold rounded-xl bg-clinical-600 text-white hover:bg-clinical-700 disabled:opacity-60">{saving ? 'Saving...' : 'Confirm & Save'}</button>
                       </>
                     )}
@@ -947,7 +947,7 @@ export default function DoctorPortal({ doctor }) {
                 </div>
                 {!editMode ? (
                   <div className="space-y-4">
-                    <p className="text-sm text-slate-700 leading-relaxed font-medium">{triage.clinical_note}</p>
+                    <p className="text-sm text-secondary leading-relaxed font-medium">{triage.clinical_note}</p>
 
                     {/* ── Enhanced Python ML Keyword Flagging Panel ── */}
                     {triage.flagged_keywords?.length > 0 && (
@@ -963,7 +963,7 @@ export default function DoctorPortal({ doctor }) {
 
                     {triage.suspected_diseases?.length > 0 && (
                       <div>
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-1">🧠 Differential Diagnoses (Python AI)</span>
+                        <span className="text-[10px] font-black text-muted uppercase tracking-wider block mb-1">🧠 Differential Diagnoses (Python AI)</span>
                         <div className="flex flex-wrap gap-1.5">
                           {triage.suspected_diseases.map((d, i) => (
                             <span key={i} className="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
@@ -976,18 +976,18 @@ export default function DoctorPortal({ doctor }) {
 
                     {docs.length > 0 && (
                       <div className="mt-4 border-t border-slate-100 pt-4">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2">📄 AI Document Analysis Summaries</span>
+                        <span className="text-[10px] font-black text-muted uppercase tracking-wider block mb-2">📄 AI Document Analysis Summaries</span>
                         <div className="space-y-3">
                           {docs.map((d, i) => (
-                            <div key={i} className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+                            <div key={i} className="p-3  border border-slate-100 rounded-xl">
                               <div className="flex items-center justify-between mb-1">
-                                <span className="text-xs font-bold text-slate-700">{d.doc_type || d.original_name}</span>
+                                <span className="text-xs font-bold text-secondary">{d.doc_type || d.original_name}</span>
                                 <div className="flex items-center gap-1.5">
                                   {d.file_path && (
                                     <button
                                       type="button"
                                       onClick={() => setActiveImage({ url: getImageUrl(d.file_path), title: d.original_name || d.doc_type, docType: d.doc_type })}
-                                      className="text-[10px] font-black px-2.5 py-1 rounded-lg bg-clinical-50 text-clinical-700 hover:bg-clinical-100 border border-clinical-200 transition-all flex items-center gap-1 active:scale-95"
+                                      className="text-[10px] font-black px-2.5 py-1 rounded-lg bg-clinical-50 text-accent hover:bg-clinical-100 border border-clinical-200 transition-all flex items-center gap-1 active:scale-95"
                                     >
                                       👁️ Open Image
                                     </button>
@@ -997,8 +997,8 @@ export default function DoctorPortal({ doctor }) {
                               </div>
                               {d.extracted_data ? (
                                 <>
-                                  <div className="text-xs text-slate-700 italic mb-2.5 bg-white p-2.5 rounded-lg border border-slate-200">
-                                    <span className="text-[9px] font-black uppercase text-clinical-600 block mb-0.5 not-italic">Impression</span>
+                                  <div className="text-xs text-secondary italic mb-2.5 p-2.5 rounded-lg border border-vaidy">
+                                    <span className="text-[9px] font-black uppercase text-accent block mb-0.5 not-italic">Impression</span>
                                     <HighlightMedicalText text={d.extracted_data.one_line_summary} />
                                   </div>
                                   {Array.isArray(d.extracted_data.essential_bullet_points) && (
@@ -1008,7 +1008,7 @@ export default function DoctorPortal({ doctor }) {
                                         const flag = typeof bp === 'object' ? bp.flag : 'GREEN';
                                         const flagBadge = flag === 'RED' ? 'bg-rose-100 text-rose-800 border-rose-300' : flag === 'YELLOW' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
                                         return (
-                                          <li key={j} className="flex gap-2 text-xs text-slate-800 items-start bg-white p-2 rounded-lg border border-slate-100">
+                                          <li key={j} className="flex gap-2 text-xs text-primary items-start p-2 rounded-lg border border-slate-100">
                                             <span className={`text-[8px] font-black px-1.5 py-0.5 rounded border mt-0.5 ${flagBadge}`}>{flag}</span>
                                             <div className="leading-snug flex-1"><HighlightMedicalText text={text} /></div>
                                           </li>
@@ -1018,7 +1018,7 @@ export default function DoctorPortal({ doctor }) {
                                   )}
                                 </>
                               ) : (
-                                <p className="text-xs text-slate-400 italic">Document uploaded but no AI summary available.</p>
+                                <p className="text-xs text-muted italic">Document uploaded but no AI summary available.</p>
                               )}
                             </div>
                           ))}
@@ -1029,10 +1029,10 @@ export default function DoctorPortal({ doctor }) {
 
                 ) : (
                   <div className="space-y-3">
-                    <div><label className="text-xs font-extrabold text-slate-600 block mb-1">Chief Complaint</label><input value={editFields.chief_complaint} onChange={e => setEditFields(p => ({...p, chief_complaint: e.target.value}))} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-slate-50 focus:bg-white" /></div>
-                    <div><label className="text-xs font-extrabold text-slate-600 block mb-1">Clinical Note (AI Summary — editable)</label><textarea rows={4} value={editFields.clinical_note} onChange={e => setEditFields(p => ({...p, clinical_note: e.target.value}))} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-slate-50 focus:bg-white resize-none" /></div>
-                    <div><label className="text-xs font-extrabold text-slate-600 block mb-1">Doctor Notes (private)</label><textarea rows={3} value={editFields.doctor_notes} onChange={e => setEditFields(p => ({...p, doctor_notes: e.target.value}))} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-slate-50 focus:bg-white resize-none" placeholder="Add clinical observations, examination findings, plan..." /></div>
-                    <div><label className="text-xs font-extrabold text-slate-600 block mb-1">Encounter Status</label><select value={editFields.status} onChange={e => setEditFields(p => ({...p, status: e.target.value}))} className="px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-slate-50 font-bold"><option value="PENDING">Pending</option><option value="IN_PROGRESS">In Progress</option><option value="COMPLETED">Completed</option></select></div>
+                    <div><label className="text-xs font-extrabold text-secondary block mb-1">Chief Complaint</label><input value={editFields.chief_complaint} onChange={e => setEditFields(p => ({...p, chief_complaint: e.target.value}))} className="w-full px-3 py-2 text-sm rounded-xl border border-vaidy outline-none  focus:bg-white" /></div>
+                    <div><label className="text-xs font-extrabold text-secondary block mb-1">Clinical Note (AI Summary — editable)</label><textarea rows={4} value={editFields.clinical_note} onChange={e => setEditFields(p => ({...p, clinical_note: e.target.value}))} className="w-full px-3 py-2 text-sm rounded-xl border border-vaidy outline-none  focus:resize-none" /></div>
+                    <div><label className="text-xs font-extrabold text-secondary block mb-1">Doctor Notes (private)</label><textarea rows={3} value={editFields.doctor_notes} onChange={e => setEditFields(p => ({...p, doctor_notes: e.target.value}))} className="w-full px-3 py-2 text-sm rounded-xl border border-vaidy outline-none  focus:resize-none" placeholder="Add clinical observations, examination findings, plan..." /></div>
+                    <div><label className="text-xs font-extrabold text-secondary block mb-1">Encounter Status</label><select value={editFields.status} onChange={e => setEditFields(p => ({...p, status: e.target.value}))} className="px-3 py-2 text-sm rounded-xl border border-vaidy outline-none  font-bold"><option value="PENDING">Pending</option><option value="IN_PROGRESS">In Progress</option><option value="COMPLETED">Completed</option></select></div>
                   </div>
                 )}
               </div>
@@ -1048,15 +1048,15 @@ export default function DoctorPortal({ doctor }) {
                   <div className="w-12 h-12 rounded-2xl bg-teal-600/30 border border-teal-500/40 flex items-center justify-center text-2xl shadow-inner">🩺</div>
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-widest text-teal-400 mb-0.5">Gemini AI</div>
-                    <div className="text-xl font-black text-white font-heading tracking-tight">Clinical SOAP Note Generator</div>
-                    <div className="text-xs text-slate-400 font-medium mt-0.5">Auto-generate from triage data · Edit · Finalize</div>
+                    <div className="text-xl font-black text-white serif-heading tracking-tight">Clinical SOAP Note Generator</div>
+                    <div className="text-xs text-muted font-medium mt-0.5">Auto-generate from triage data · Edit · Finalize</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   {soapNote?.is_finalized ? (
                     <>
                       <span className="px-3 py-1.5 rounded-xl bg-emerald-900/60 text-emerald-300 border border-emerald-700 text-xs font-black">✓ Finalized</span>
-                      <button onClick={() => handleSaveSoap(false)} className="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 text-xs font-bold hover:bg-slate-800 transition-all">Unlock Note</button>
+                      <button onClick={() => handleSaveSoap(false)} className="px-4 py-2 rounded-xl border border-slate-600 text-muted text-xs font-bold hover:bg-slate-800 transition-all">Unlock Note</button>
                     </>
                   ) : (
                     <>
@@ -1085,12 +1085,12 @@ export default function DoctorPortal({ doctor }) {
               {soapLoading && (
                 <div className="space-y-3">
                   {['Subjective','Objective','Assessment','Plan'].map(label => (
-                    <div key={label} className="bg-white rounded-2xl border border-slate-200 p-5 animate-pulse">
-                      <div className="h-3 w-24 bg-slate-200 rounded mb-3" />
+                    <div key={label} className="rounded-2xl border border-vaidy p-5 animate-pulse">
+                      <div className="h-3 w-24  rounded mb-3" />
                       <div className="space-y-2">
-                        <div className="h-3 bg-slate-100 rounded w-full" />
-                        <div className="h-3 bg-slate-100 rounded w-4/5" />
-                        <div className="h-3 bg-slate-100 rounded w-3/5" />
+                        <div className="h-3  rounded w-full" />
+                        <div className="h-3  rounded w-4/5" />
+                        <div className="h-3  rounded w-3/5" />
                       </div>
                     </div>
                   ))}
@@ -1107,22 +1107,22 @@ export default function DoctorPortal({ doctor }) {
                     { key:'plan',        label:'P — Plan',        icon:'📝', color:'border-l-teal-400',   hint:'Investigations, medications, referrals, management' },
                     { key:'follow_up',   label:'Follow-up',       icon:'📅', color:'border-l-amber-400',  hint:'When to return, what to monitor' },
                   ].map(({ key, label, icon, color, hint }) => (
-                    <div key={key} className={`bg-white rounded-2xl border border-slate-200 border-l-4 ${color} p-5 shadow-sm transition-all hover:shadow-md`}>
+                    <div key={key} className={`rounded-2xl border border-vaidy border-l-4 ${color} p-5 shadow-sm transition-all hover:shadow-md`}>
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <span className="text-base">{icon}</span>
-                          <span className="text-xs font-black text-slate-800 uppercase tracking-wider">{label}</span>
+                          <span className="text-xs font-black text-primary uppercase tracking-wider">{label}</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-medium italic">{hint}</span>
+                        <span className="text-[10px] text-muted font-medium italic">{hint}</span>
                       </div>
                       {soapNote.is_finalized ? (
-                        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-medium">{soapEdits[key] || '—'}</p>
+                        <p className="text-sm text-secondary leading-relaxed whitespace-pre-wrap font-medium">{soapEdits[key] || '—'}</p>
                       ) : (
                         <textarea
                           rows={key === 'follow_up' ? 2 : 4}
                           value={soapEdits[key]}
                           onChange={e => setSoapEdits(prev => ({ ...prev, [key]: e.target.value }))}
-                          className="w-full text-sm text-slate-800 leading-relaxed bg-slate-50 focus:bg-white rounded-xl border border-slate-200 px-3 py-2.5 outline-none resize-none focus:border-clinical-400 focus:ring-2 focus:ring-clinical-100 transition-all font-medium"
+                          className="w-full text-sm text-primary leading-relaxed  focus:rounded-xl border border-vaidy px-3 py-2.5 outline-none resize-none focus:border-clinical-400 focus:ring-2 focus:ring-clinical-100 transition-all font-medium"
                           placeholder={`Enter ${label.split('—')[1]?.trim() || label}...`}
                         />
                       )}
@@ -1130,10 +1130,10 @@ export default function DoctorPortal({ doctor }) {
                   ))}
 
                   {/* ICD Codes */}
-                  <div className="bg-white rounded-2xl border border-slate-200 border-l-4 border-l-violet-400 p-5 shadow-sm">
+                  <div className="rounded-2xl border border-vaidy border-l-4 border-l-violet-400 p-5 shadow-sm">
                     <div className="flex items-center gap-2 mb-3">
                       <span className="text-base">🏷️</span>
-                      <span className="text-xs font-black text-slate-800 uppercase tracking-wider">ICD-10 Codes</span>
+                      <span className="text-xs font-black text-primary uppercase tracking-wider">ICD-10 Codes</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {(soapEdits.icd_codes || []).map((code, i) => (
@@ -1153,12 +1153,12 @@ export default function DoctorPortal({ doctor }) {
                           className="px-3 py-1.5 rounded-xl border-2 border-dashed border-violet-300 text-violet-500 text-xs font-bold hover:border-violet-400 hover:text-violet-700 transition-all"
                         >+ Add Code</button>
                       )}
-                      {(soapEdits.icd_codes || []).length === 0 && <span className="text-xs text-slate-400 italic">No ICD codes — generate a note first.</span>}
+                      {(soapEdits.icd_codes || []).length === 0 && <span className="text-xs text-muted italic">No ICD codes — generate a note first.</span>}
                     </div>
                   </div>
 
                   {/* Metadata footer */}
-                  <div className="flex flex-wrap items-center gap-4 text-[10px] text-slate-400 font-medium px-1">
+                  <div className="flex flex-wrap items-center gap-4 text-[10px] text-muted font-medium px-1">
                     {soapNote.generated_at && <span>Generated: {new Date(soapNote.generated_at).toLocaleString()}</span>}
                     {soapNote.last_edited_at && <span>Last saved: {new Date(soapNote.last_edited_at).toLocaleString()}</span>}
                     {soapNote.is_finalized && <span className="text-emerald-600 font-bold">✓ This note is finalized and locked.</span>}
@@ -1168,10 +1168,10 @@ export default function DoctorPortal({ doctor }) {
 
               {/* Empty state */}
               {!soapLoading && !soapNote && (
-                <div className="bg-white rounded-3xl border border-dashed border-slate-200 p-12 text-center">
+                <div className="rounded-3xl border border-dashed border-vaidy p-12 text-center">
                   <div className="w-16 h-16 rounded-3xl bg-teal-50 border border-teal-100 flex items-center justify-center text-3xl mx-auto mb-4">🩺</div>
-                  <div className="text-base font-black text-slate-800 mb-1">No SOAP Note Yet</div>
-                  <div className="text-xs text-slate-400 mb-5 max-w-xs mx-auto">Click <strong>Generate SOAP Note</strong> to automatically create a structured clinical note from the patient's triage data using Gemini AI.</div>
+                  <div className="text-base font-black text-primary mb-1">No SOAP Note Yet</div>
+                  <div className="text-xs text-muted mb-5 max-w-xs mx-auto">Click <strong>Generate SOAP Note</strong> to automatically create a structured clinical note from the patient's triage data using Gemini AI.</div>
                   <button onClick={handleGenerateSoap} disabled={soapLoading} className="px-6 py-3 rounded-2xl bg-gradient-to-r from-teal-500 to-clinical-500 text-white text-xs font-extrabold shadow-lg hover:from-teal-400 hover:to-clinical-400 transition-all">✨ Generate SOAP Note</button>
                 </div>
               )}
@@ -1187,8 +1187,8 @@ export default function DoctorPortal({ doctor }) {
                   <div className="w-12 h-12 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-2xl shadow-inner">📋</div>
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-widest text-indigo-400 mb-0.5">Electronic Health Record</div>
-                    <div className="text-xl font-black text-white font-heading tracking-tight">Patient Visit Timeline</div>
-                    <div className="text-xs text-slate-400 font-medium mt-0.5">
+                    <div className="text-xl font-black text-white serif-heading tracking-tight">Patient Visit Timeline</div>
+                    <div className="text-xs text-muted font-medium mt-0.5">
                       {patient?.phone ? `Matched by phone: ${patient.phone}` : ''}
                       {patient?.abha_id ? ` · ABHA: ${patient.abha_id}` : ''}
                     </div>
@@ -1209,14 +1209,14 @@ export default function DoctorPortal({ doctor }) {
               {ehrLoading && (
                 <div className="space-y-3">
                   {[1,2,3].map(i => (
-                    <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 animate-pulse">
+                    <div key={i} className="rounded-2xl border border-vaidy p-5 animate-pulse">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-slate-200 rounded-xl" />
+                        <div className="w-10 h-10  rounded-xl" />
                         <div className="space-y-2 flex-1">
-                          <div className="h-3 bg-slate-200 rounded w-32" />
-                          <div className="h-2.5 bg-slate-100 rounded w-48" />
+                          <div className="h-3  rounded w-32" />
+                          <div className="h-2.5  rounded w-48" />
                         </div>
-                        <div className="h-6 w-16 bg-slate-200 rounded-full" />
+                        <div className="h-6 w-16  rounded-full" />
                       </div>
                     </div>
                   ))}
@@ -1231,7 +1231,7 @@ export default function DoctorPortal({ doctor }) {
                     {[
                       { label: 'Total Visits', value: ehrHistory.total_visits, color: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
                       { label: 'Prior Visits', value: ehrHistory.encounters.length, color: 'bg-violet-50 text-violet-800 border-violet-200' },
-                      { label: 'Patient', value: ehrHistory.patient_name, color: 'bg-slate-50 text-slate-800 border-slate-200', small: true },
+                      { label: 'Patient', value: ehrHistory.patient_name, color: ' text-primary border-vaidy', small: true },
                     ].map(({ label, value, color, small }) => (
                       <div key={label} className={`rounded-2xl border p-4 text-center ${color}`}>
                         <div className={`font-black ${small ? 'text-sm truncate' : 'text-2xl'}`}>{value}</div>
@@ -1241,10 +1241,10 @@ export default function DoctorPortal({ doctor }) {
                   </div>
 
                   {ehrHistory.encounters.length === 0 ? (
-                    <div className="bg-white rounded-3xl border border-dashed border-slate-200 p-10 text-center">
+                    <div className="rounded-3xl border border-dashed border-vaidy p-10 text-center">
                       <div className="text-4xl mb-3">📋</div>
-                      <div className="text-sm font-bold text-slate-600">No previous visits found</div>
-                      <div className="text-xs text-slate-400 mt-1">This appears to be the patient's first visit.</div>
+                      <div className="text-sm font-bold text-secondary">No previous visits found</div>
+                      <div className="text-xs text-muted mt-1">This appears to be the patient's first visit.</div>
                     </div>
                   ) : (
                     <div className="space-y-2.5">
@@ -1256,36 +1256,36 @@ export default function DoctorPortal({ doctor }) {
                         };
                         const isExpanded = expandedEhr === enc.token_number;
                         return (
-                          <div key={enc.token_number} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:border-indigo-200 hover:shadow-md transition-all">
+                          <div key={enc.token_number} className="rounded-2xl border border-vaidy shadow-sm overflow-hidden hover:border-indigo-200 hover:shadow-md transition-all">
                             {/* Card header */}
                             <button
                               onClick={() => setExpandedEhr(isExpanded ? null : enc.token_number)}
-                              className="w-full flex items-center gap-3 p-4 text-left hover:bg-slate-50 transition-colors"
+                              className="w-full flex items-center gap-3 p-4 text-left hover: transition-colors"
                             >
                               <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-xs flex-shrink-0">
                                 #{ehrHistory.encounters.length - i}
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs font-black text-slate-900 font-mono">{enc.token_number}</span>
+                                  <span className="text-xs font-black text-primary font-mono">{enc.token_number}</span>
                                   <span className={`text-[9px] font-black px-2 py-0.5 rounded-full border ${riskColors[enc.risk_level] || riskColors.SAFE}`}>{enc.risk_level} RISK</span>
                                   {enc.soap_note && <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">✓ SOAP</span>}
-                                  {enc.doc_count > 0 && <span className="text-[9px] font-bold text-slate-400">{enc.doc_count} doc{enc.doc_count > 1 ? 's' : ''}</span>}
+                                  {enc.doc_count > 0 && <span className="text-[9px] font-bold text-muted">{enc.doc_count} doc{enc.doc_count > 1 ? 's' : ''}</span>}
                                 </div>
-                                <div className="text-xs text-slate-600 font-medium mt-0.5 truncate">"{enc.chief_complaint}"</div>
+                                <div className="text-xs text-secondary font-medium mt-0.5 truncate">"{enc.chief_complaint}"</div>
                               </div>
                               <div className="text-right flex-shrink-0">
-                                <div className="text-[10px] text-slate-400 font-medium">{new Date(enc.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}</div>
-                                <div className="text-[10px] text-slate-300 font-bold mt-0.5">{isExpanded ? '▲' : '▼'}</div>
+                                <div className="text-[10px] text-muted font-medium">{new Date(enc.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}</div>
+                                <div className="text-[10px] text-muted font-bold mt-0.5">{isExpanded ? '▲' : '▼'}</div>
                               </div>
                             </button>
 
                             {/* Expanded details */}
                             {isExpanded && (
-                              <div className="border-t border-slate-100 p-4 bg-slate-50/50 space-y-3">
+                              <div className="border-t border-slate-100 p-4 /50 space-y-3">
                                 {enc.suspected_diseases?.length > 0 && (
                                   <div>
-                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-1.5">🧠 AI Suspected Conditions</span>
+                                    <span className="text-[10px] font-black text-muted uppercase tracking-wider block mb-1.5">🧠 AI Suspected Conditions</span>
                                     <div className="flex flex-wrap gap-1.5">
                                       {enc.suspected_diseases.map((d, j) => (
                                         <span key={j} className="text-xs font-bold px-2.5 py-1 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl">
@@ -1298,20 +1298,20 @@ export default function DoctorPortal({ doctor }) {
                                 {enc.soap_note && (
                                   <div className="bg-teal-50 border border-teal-200 rounded-xl p-3">
                                     <span className="text-[10px] font-black text-teal-600 uppercase tracking-wider block mb-1.5">🩺 SOAP Note (Finalized)</span>
-                                    <div className="text-xs text-slate-700 leading-relaxed">
+                                    <div className="text-xs text-secondary leading-relaxed">
                                       <strong className="text-teal-700">Assessment:</strong> {enc.soap_note.assessment}
                                     </div>
                                     {enc.soap_note.icd_codes?.length > 0 && (
                                       <div className="flex flex-wrap gap-1 mt-2">
-                                        {enc.soap_note.icd_codes.map((c, k) => <span key={k} className="text-[9px] font-mono font-bold px-2 py-0.5 bg-white border border-teal-300 text-teal-800 rounded-lg">{c}</span>)}
+                                        {enc.soap_note.icd_codes.map((c, k) => <span key={k} className="text-[9px] font-mono font-bold px-2 py-0.5 border border-teal-300 text-teal-800 rounded-lg">{c}</span>)}
                                       </div>
                                     )}
                                   </div>
                                 )}
-                                <div className="flex items-center gap-3 text-[10px] text-slate-400">
-                                  <span>Status: <strong className="text-slate-600">{enc.status}</strong></span>
-                                  <span>Mode: <strong className="text-slate-600 uppercase">{enc.care_mode}</strong></span>
-                                  <span>Risk Score: <strong className="text-slate-600">{enc.risk_score}/100</strong></span>
+                                <div className="flex items-center gap-3 text-[10px] text-muted">
+                                  <span>Status: <strong className="text-secondary">{enc.status}</strong></span>
+                                  <span>Mode: <strong className="text-secondary uppercase">{enc.care_mode}</strong></span>
+                                  <span>Risk Score: <strong className="text-secondary">{enc.risk_score}/100</strong></span>
                                 </div>
                               </div>
                             )}
@@ -1325,10 +1325,10 @@ export default function DoctorPortal({ doctor }) {
 
               {/* Empty state before loading */}
               {!ehrLoading && !ehrHistory && !ehrError && (
-                <div className="bg-white rounded-3xl border border-dashed border-slate-200 p-12 text-center">
+                <div className="rounded-3xl border border-dashed border-vaidy p-12 text-center">
                   <div className="w-16 h-16 rounded-3xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-3xl mx-auto mb-4">📋</div>
-                  <div className="text-base font-black text-slate-800 mb-1">View Patient's Visit History</div>
-                  <div className="text-xs text-slate-400 mb-5 max-w-xs mx-auto">Click <strong>Load History</strong> to fetch all past encounters for this patient, matched by phone number or ABHA ID.</div>
+                  <div className="text-base font-black text-primary mb-1">View Patient's Visit History</div>
+                  <div className="text-xs text-muted mb-5 max-w-xs mx-auto">Click <strong>Load History</strong> to fetch all past encounters for this patient, matched by phone number or ABHA ID.</div>
                   <button onClick={handleFetchEhr} disabled={ehrLoading} className="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-xs font-extrabold shadow-lg hover:from-indigo-400 hover:to-violet-400 transition-all">🔍 Load Patient History</button>
                 </div>
               )}
@@ -1349,11 +1349,11 @@ export default function DoctorPortal({ doctor }) {
                       <span className="text-[10px] font-black uppercase tracking-widest text-clinical-400 bg-clinical-950/80 px-2 py-0.5 rounded-md border border-clinical-800/60">
                         Official Clinical Summary
                       </span>
-                      <span className="text-[10px] font-bold text-slate-400">
+                      <span className="text-[10px] font-bold text-muted">
                         Encounter #{encounter.token_number || tokenInput}
                       </span>
                     </div>
-                    <h3 className="text-xl font-black font-heading text-white tracking-tight mt-0.5">
+                    <h3 className="text-xl font-black serif-heading text-white tracking-tight mt-0.5">
                       Essential Medical &amp; Diagnostic Report
                     </h3>
                   </div>
@@ -1381,7 +1381,7 @@ export default function DoctorPortal({ doctor }) {
               {/* Printable Medical Sheet Container */}
               <div
                 ref={reportRef}
-                className="bg-white rounded-3xl border-2 border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6 text-slate-800 print:p-0 print:border-none print:shadow-none"
+                className="rounded-3xl border-2 border-vaidy/90 p-6 sm:p-8 shadow-sm space-y-6 text-primary print:p-0 print:border-none print:shadow-none"
               >
                 {/* 1. Hospital / Clinic Official Document Header */}
                 <div className="border-b-2 border-slate-900/80 pb-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -1391,14 +1391,14 @@ export default function DoctorPortal({ doctor }) {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h1 className="text-2xl font-black font-heading text-slate-900 tracking-tight">
-                          VAIDYcare<span className="text-clinical-600">-AI</span>
+                        <h1 className="text-2xl font-black serif-heading text-primary tracking-tight">
+                          VAIDYcare<span className="text-accent">-AI</span>
                         </h1>
                         <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-clinical-100 text-clinical-800 border border-clinical-200">
                           Verified OPD
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 font-semibold tracking-wide mt-0.5">
+                      <p className="text-xs text-muted font-semibold tracking-wide mt-0.5">
                         Clinical Diagnostic Engine &amp; Multi-Modal Triage Report
                       </p>
                     </div>
@@ -1409,11 +1409,11 @@ export default function DoctorPortal({ doctor }) {
                       <span>TOKEN</span>
                       <span className="text-clinical-400">{encounter.token_number || tokenInput}</span>
                     </div>
-                    <div className="text-[11px] text-slate-500 font-bold">
+                    <div className="text-[11px] text-muted font-bold">
                       Date: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} • {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </div>
-                    <div className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">
-                      Care Mode: <span className="text-slate-800">{careMode.toUpperCase()} OPD</span>
+                    <div className="text-[10px] font-extrabold uppercase text-muted tracking-wider">
+                      Care Mode: <span className="text-primary">{careMode.toUpperCase()} OPD</span>
                     </div>
                   </div>
                 </div>
@@ -1421,27 +1421,27 @@ export default function DoctorPortal({ doctor }) {
                 {/* 2. Patient Profile & Triage Risk Overview (Executive Cards) */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Demographics Card */}
-                  <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-200 space-y-2">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block border-b border-slate-200 pb-1">
+                  <div className="/80 rounded-2xl p-4 border border-vaidy space-y-2">
+                    <span className="text-[10px] font-black text-muted uppercase tracking-wider block border-b border-vaidy pb-1">
                       Patient Information
                     </span>
                     <div className="space-y-1.5 text-xs">
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500 font-medium">Full Name:</span>
-                        <span className="font-black text-slate-900 text-sm">{patient.full_name || 'Patient'}</span>
+                        <span className="text-muted font-medium">Full Name:</span>
+                        <span className="font-black text-primary text-sm">{patient.full_name || 'Patient'}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500 font-medium">Age / Gender:</span>
-                        <span className="font-bold text-slate-800">{patient.age} Y • {patient.gender}</span>
+                        <span className="text-muted font-medium">Age / Gender:</span>
+                        <span className="font-bold text-primary">{patient.age} Y • {patient.gender}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500 font-medium">Phone:</span>
-                        <span className="font-mono font-bold text-slate-800">{patient.phone || 'N/A'}</span>
+                        <span className="text-muted font-medium">Phone:</span>
+                        <span className="font-mono font-bold text-primary">{patient.phone || 'N/A'}</span>
                       </div>
                       {patient.abha_id && (
-                        <div className="flex justify-between items-center pt-1 border-t border-dashed border-slate-200">
-                          <span className="text-slate-500 font-medium">ABHA ID:</span>
-                          <span className="font-mono text-[11px] font-extrabold text-clinical-700 bg-clinical-50 px-1.5 py-0.5 rounded border border-clinical-200">{patient.abha_id}</span>
+                        <div className="flex justify-between items-center pt-1 border-t border-dashed border-vaidy">
+                          <span className="text-muted font-medium">ABHA ID:</span>
+                          <span className="font-mono text-[11px] font-extrabold text-accent bg-clinical-50 px-1.5 py-0.5 rounded border border-clinical-200">{patient.abha_id}</span>
                         </div>
                       )}
                     </div>
@@ -1455,7 +1455,7 @@ export default function DoctorPortal({ doctor }) {
                         ? 'bg-amber-50/90 border-amber-300'
                         : 'bg-emerald-50/90 border-emerald-300'
                   }`}>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider block border-b border-slate-200/60 pb-1">
+                    <span className="text-[10px] font-black text-muted uppercase tracking-wider block border-b border-vaidy/60 pb-1">
                       AI Triage Severity
                     </span>
                     <div className="flex items-center gap-3">
@@ -1470,54 +1470,54 @@ export default function DoctorPortal({ doctor }) {
                         }`}>
                           {triage.risk_level || 'SAFE'} RISK LEVEL
                         </div>
-                        <div className="text-xs font-bold text-slate-700 mt-0.5">
+                        <div className="text-xs font-bold text-secondary mt-0.5">
                           {triage.overall_condition || 'Routine Stable Presentation'}
                         </div>
                       </div>
                     </div>
-                    <div className="pt-2 text-[10px] font-bold text-slate-500 flex items-center justify-between border-t border-slate-200/60">
+                    <div className="pt-2 text-[10px] font-bold text-muted flex items-center justify-between border-t border-vaidy/60">
                       <span>Severity Score:</span>
-                      <span className="font-mono font-black text-xs text-slate-800">{triage.risk_score || 10}/100</span>
+                      <span className="font-mono font-black text-xs text-primary">{triage.risk_score || 10}/100</span>
                     </div>
                   </div>
 
                   {/* Consultation / Care Mode Card */}
-                  <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-200 space-y-2">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block border-b border-slate-200 pb-1">
+                  <div className="/80 rounded-2xl p-4 border border-vaidy space-y-2">
+                    <span className="text-[10px] font-black text-muted uppercase tracking-wider block border-b border-vaidy pb-1">
                       Clinical Assignment
                     </span>
                     <div className="space-y-1.5 text-xs">
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500 font-medium">Department:</span>
-                        <span className="font-black text-slate-800">{careMode === 'ayush' ? 'AYUSH Holistic Care' : 'General OPD'}</span>
+                        <span className="text-muted font-medium">Department:</span>
+                        <span className="font-black text-primary">{careMode === 'ayush' ? 'AYUSH Holistic Care' : 'General OPD'}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500 font-medium">Physician:</span>
-                        <span className="font-bold text-slate-800">{doctor?.name || 'Assigned Duty Medical Officer'}</span>
+                        <span className="text-muted font-medium">Physician:</span>
+                        <span className="font-bold text-primary">{doctor?.name || 'Assigned Duty Medical Officer'}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500 font-medium">Status:</span>
+                        <span className="text-muted font-medium">Status:</span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200">
                           {encounter.status || 'IN_PROGRESS'}
                         </span>
                       </div>
-                      <div className="flex justify-between items-center pt-1 border-t border-dashed border-slate-200">
-                        <span className="text-slate-500 font-medium">Documents:</span>
-                        <span className="font-bold text-slate-800">{docs.length} diagnostic scan(s)</span>
+                      <div className="flex justify-between items-center pt-1 border-t border-dashed border-vaidy">
+                        <span className="text-muted font-medium">Documents:</span>
+                        <span className="font-bold text-primary">{docs.length} diagnostic scan(s)</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* 3. Chief Complaint & Reported Symptoms */}
-                <div className="bg-white rounded-2xl border-2 border-slate-200 p-4 space-y-3">
+                <div className="rounded-2xl border-2 border-vaidy p-4 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[10px] font-black text-muted uppercase tracking-wider flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-clinical-500"></span>
                       Chief Clinical Complaint &amp; History
                     </span>
                   </div>
-                  <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 leading-relaxed">
+                  <div className="p-3.5 /80 rounded-xl border border-vaidy text-sm font-semibold text-primary leading-relaxed">
                     "<HighlightMedicalText text={encounter.chief_complaint} />"
                   </div>
 
@@ -1538,12 +1538,12 @@ export default function DoctorPortal({ doctor }) {
 
                   {parsedSymptoms.length > 0 && (
                     <div>
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-1.5">
+                      <span className="text-[10px] font-black text-muted uppercase tracking-wider block mb-1.5">
                         Recorded Symptoms
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {parsedSymptoms.map((s, i) => (
-                          <span key={i} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                          <span key={i} className="text-xs font-bold px-2.5 py-1 rounded-lg  text-secondary border border-vaidy">
                             {s}
                           </span>
                         ))}
@@ -1554,24 +1554,24 @@ export default function DoctorPortal({ doctor }) {
 
                 {/* 4. AI Diagnostic Documents & Analysis (ALL REPORTS WITH INLINE COLOR HIGHLIGHTING) */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b-2 border-slate-200 pb-2">
+                  <div className="flex items-center justify-between border-b-2 border-vaidy pb-2">
                     <div>
-                      <span className="text-[10px] font-black text-clinical-600 uppercase tracking-wider block">
+                      <span className="text-[10px] font-black text-accent uppercase tracking-wider block">
                         Diagnostic Modality Findings
                       </span>
-                      <h4 className="text-base font-black text-slate-900">
+                      <h4 className="text-base font-black text-primary">
                         Essential Report &amp; Diagnostic Scan Results ({docs.length} Uploaded)
                       </h4>
                     </div>
-                    <span className="text-xs font-bold text-slate-400">
+                    <span className="text-xs font-bold text-muted">
                       AI Computer Vision &amp; Clinical Extraction
                     </span>
                   </div>
 
                   {docs.length === 0 ? (
-                    <div className="p-6 rounded-2xl border-2 border-dashed border-slate-200 text-center bg-slate-50/50">
-                      <p className="text-sm font-bold text-slate-500">No diagnostic scans or laboratory reports uploaded for this patient.</p>
-                      <p className="text-xs text-slate-400 mt-1">Intake recorded via digital clinical interview.</p>
+                    <div className="p-6 rounded-2xl border-2 border-dashed border-vaidy text-center /50">
+                      <p className="text-sm font-bold text-muted">No diagnostic scans or laboratory reports uploaded for this patient.</p>
+                      <p className="text-xs text-muted mt-1">Intake recorded via digital clinical interview.</p>
                     </div>
                   ) : (
                     docs.map((d, i) => {
@@ -1593,17 +1593,17 @@ export default function DoctorPortal({ doctor }) {
 
                       return (
                         <div key={i} className={`rounded-2xl border-2 overflow-hidden shadow-xs ${
-                          hasCritical ? 'border-rose-200 bg-white' : hasWarning ? 'border-amber-200 bg-white' : 'border-slate-200 bg-white'
+                          hasCritical ? 'border-rose-200 bg-white' : hasWarning ? 'border-amber-200 bg-white' : 'border-vaidy bg-white'
                         }`}>
                           {/* Report Header */}
                           <div className={`px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${
-                            hasCritical ? 'bg-rose-50/80 border-rose-200' : hasWarning ? 'bg-amber-50/80 border-amber-200' : 'bg-slate-50 border-slate-200'
+                            hasCritical ? 'bg-rose-50/80 border-rose-200' : hasWarning ? 'bg-amber-50/80 border-amber-200' : ' border-vaidy'
                           }`}>
                             <div className="flex items-center gap-2.5">
                               <span className="text-xl">{modalityIcon}</span>
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <h5 className="text-sm font-black text-slate-900">
+                                  <h5 className="text-sm font-black text-primary">
                                     {d.doc_type || d.original_name}
                                   </h5>
                                   {hasCritical && (
@@ -1617,7 +1617,7 @@ export default function DoctorPortal({ doctor }) {
                                     </span>
                                   )}
                                 </div>
-                                <span className="text-[10px] text-slate-500 font-semibold">
+                                <span className="text-[10px] text-muted font-semibold">
                                   {extracted.category_label || 'Diagnostic Imaging & Findings'}
                                 </span>
                               </div>
@@ -1633,7 +1633,7 @@ export default function DoctorPortal({ doctor }) {
                                   👁️ View Scan
                                 </button>
                               )}
-                              <span className="text-[9px] font-black px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 uppercase shadow-xs">
+                              <span className="text-[9px] font-black px-2.5 py-1 rounded-lg border border-vaidy text-secondary uppercase shadow-xs">
                                 AI Analyzed ✓
                               </span>
                             </div>
@@ -1642,11 +1642,11 @@ export default function DoctorPortal({ doctor }) {
                           <div className="p-4 sm:p-5 space-y-4">
                             {/* Patient Uploaded Scan Attachment Card */}
                             {d.file_path && (
-                              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200 gap-3">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 /90 rounded-2xl border border-vaidy gap-3">
                                 <div className="flex items-center gap-3">
                                   <div
                                     onClick={() => setActiveImage({ url: getImageUrl(d.file_path), title: d.original_name || d.doc_type, docType: d.doc_type })}
-                                    className="w-16 h-16 rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-900 cursor-pointer hover:scale-105 transition-transform flex-shrink-0 relative group shadow-sm"
+                                    className="w-16 h-16 rounded-xl overflow-hidden border-2 border-vaidy bg-slate-900 cursor-pointer hover:scale-105 transition-transform flex-shrink-0 relative group shadow-sm"
                                     title="Click to open image viewer"
                                   >
                                     <img
@@ -1660,9 +1660,9 @@ export default function DoctorPortal({ doctor }) {
                                     </div>
                                   </div>
                                   <div>
-                                    <span className="text-[10px] font-black uppercase text-clinical-600 tracking-wider block">Patient Uploaded Document</span>
-                                    <h6 className="text-xs font-bold text-slate-900 line-clamp-1">{d.original_name || 'Medical Scan Attachment'}</h6>
-                                    <span className="text-[10px] text-slate-400 font-medium">Click thumbnail or button to inspect in full diagnostic viewer</span>
+                                    <span className="text-[10px] font-black uppercase text-accent tracking-wider block">Patient Uploaded Document</span>
+                                    <h6 className="text-xs font-bold text-primary line-clamp-1">{d.original_name || 'Medical Scan Attachment'}</h6>
+                                    <span className="text-[10px] text-muted font-medium">Click thumbnail or button to inspect in full diagnostic viewer</span>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2 flex-shrink-0">
@@ -1676,7 +1676,7 @@ export default function DoctorPortal({ doctor }) {
                                   <button
                                     type="button"
                                     onClick={() => window.open(getImageUrl(d.file_path), '_blank')}
-                                    className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-all"
+                                    className="px-3 py-2 rounded-xl border border-vaidy hover: text-secondary text-xs font-bold transition-all"
                                     title="Open raw file in new tab"
                                   >
                                     ↗ Tab
@@ -1687,11 +1687,11 @@ export default function DoctorPortal({ doctor }) {
 
                             {/* Primary Clinical Impression Banner */}
                             {(extracted.predicted_condition || extracted.one_line_summary) && (
-                              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1">
-                                <span className="text-[9px] font-black uppercase tracking-widest text-clinical-600 block">
+                              <div className="p-3.5  rounded-xl border border-vaidy/80 space-y-1">
+                                <span className="text-[9px] font-black uppercase tracking-widest text-accent block">
                                   Primary Clinical Impression
                                 </span>
-                                <div className="text-sm font-bold text-slate-900 leading-snug">
+                                <div className="text-sm font-bold text-primary leading-snug">
                                   <HighlightMedicalText text={extracted.predicted_condition || extracted.one_line_summary} />
                                 </div>
                               </div>
@@ -1700,7 +1700,7 @@ export default function DoctorPortal({ doctor }) {
                             {/* Bullet Points with Inline Colored Medical Keywords */}
                             {bullets.length > 0 && (
                               <div className="space-y-2">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                                <span className="text-[10px] font-black text-muted uppercase tracking-wider block">
                                   Key Findings &amp; Observations ({bullets.length})
                                 </span>
                                 <div className="space-y-2">
@@ -1724,7 +1724,7 @@ export default function DoctorPortal({ doctor }) {
                                         <div className="mt-0.5 flex-shrink-0">
                                           {isRed && (
                                             <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-black tracking-wide uppercase shadow-xs flex items-center gap-1">
-                                              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                              <span className="w-1.5 h-1.5 rounded-full animate-pulse"></span>
                                               CRITICAL
                                             </span>
                                           )}
@@ -1740,7 +1740,7 @@ export default function DoctorPortal({ doctor }) {
                                           )}
                                         </div>
 
-                                        <div className="flex-1 font-semibold leading-relaxed text-slate-800 text-xs">
+                                        <div className="flex-1 font-semibold leading-relaxed text-primary text-xs">
                                           <HighlightMedicalText text={text} />
                                         </div>
                                       </div>
@@ -1753,12 +1753,12 @@ export default function DoctorPortal({ doctor }) {
                             {/* Biomarkers table if lab document */}
                             {biomarkers.length > 0 && (
                               <div className="pt-2 border-t border-slate-100">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2">
+                                <span className="text-[10px] font-black text-muted uppercase tracking-wider block mb-2">
                                   Extracted Lab Biomarkers ({biomarkers.length})
                                 </span>
-                                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                                <div className="overflow-x-auto rounded-xl border border-vaidy">
                                   <table className="w-full text-xs text-left">
-                                    <thead className="bg-slate-50 text-[10px] font-black uppercase text-slate-500 border-b border-slate-200">
+                                    <thead className=" text-[10px] font-black uppercase text-muted border-b border-vaidy">
                                       <tr>
                                         <th className="px-3 py-2">Parameter</th>
                                         <th className="px-3 py-2">Observed Value</th>
@@ -1774,10 +1774,10 @@ export default function DoctorPortal({ doctor }) {
                                         const isCrit = flag === 'CRITICAL' || flag === 'HIGH';
                                         const isLow = flag === 'LOW';
                                         return (
-                                          <tr key={bIdx} className="hover:bg-slate-50/50">
-                                            <td className="px-3 py-2 font-black text-slate-800">{b.name}</td>
-                                            <td className="px-3 py-2 font-mono font-bold text-slate-900">{val} <span className="text-[10px] text-slate-400">{b.unit || ''}</span></td>
-                                            <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{ref}</td>
+                                          <tr key={bIdx} className="hover:/50">
+                                            <td className="px-3 py-2 font-black text-primary">{b.name}</td>
+                                            <td className="px-3 py-2 font-mono font-bold text-primary">{val} <span className="text-[10px] text-muted">{b.unit || ''}</span></td>
+                                            <td className="px-3 py-2 font-mono text-[11px] text-muted">{ref}</td>
                                             <td className="px-3 py-2 text-right">
                                               <span className={`px-2 py-0.5 rounded text-[10px] font-black border ${
                                                 isCrit ? 'bg-rose-100 text-rose-800 border-rose-300' : isLow ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-200'
@@ -1797,16 +1797,16 @@ export default function DoctorPortal({ doctor }) {
                             {/* Extracted Medications if prescription */}
                             {medications.length > 0 && (
                               <div className="pt-2 border-t border-slate-100">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2">
+                                <span className="text-[10px] font-black text-muted uppercase tracking-wider block mb-2">
                                   Prescription Medicines ({medications.length})
                                 </span>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                   {medications.map((m, mIdx) => (
                                     <div key={mIdx} className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-xs flex justify-between items-center">
                                       <div>
-                                        <span className="font-black text-slate-900">{m.drug_name}</span>
+                                        <span className="font-black text-primary">{m.drug_name}</span>
                                         {m.dosage && <span className="ml-1 text-[11px] font-bold text-amber-800">({m.dosage})</span>}
-                                        {m.notes && <div className="text-[10px] text-slate-500">{m.notes}</div>}
+                                        {m.notes && <div className="text-[10px] text-muted">{m.notes}</div>}
                                       </div>
                                       <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">
                                         {m.frequency}
@@ -1825,8 +1825,8 @@ export default function DoctorPortal({ doctor }) {
 
                 {/* 5. AI Differential Diagnoses & Clinical Suspicions */}
                 {triage.suspected_diseases?.length > 0 && (
-                  <div className="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 space-y-3">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                  <div className="rounded-2xl border-2 border-vaidy p-4 sm:p-5 space-y-3">
+                    <span className="text-[10px] font-black text-muted uppercase tracking-wider block">
                       🧠 AI Differential Diagnoses (Machine Learning Engine)
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1837,20 +1837,20 @@ export default function DoctorPortal({ doctor }) {
                         const isHigh = conf === 'HIGH' || parseFloat(conf) >= 0.75;
                         return (
                           <div key={i} className={`p-3.5 rounded-xl border ${
-                            isHigh ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50 border-slate-200'
+                            isHigh ? 'bg-rose-50/70 border-rose-200' : ' border-vaidy'
                           }`}>
                             <div className="flex items-center justify-between mb-1">
-                              <span className="text-xs font-black text-slate-900">{name}</span>
+                              <span className="text-xs font-black text-primary">{name}</span>
                               {conf && (
                                 <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${
-                                  isHigh ? 'bg-rose-200 text-rose-800' : 'bg-slate-200 text-slate-700'
+                                  isHigh ? 'bg-rose-200 text-rose-800' : ' text-secondary'
                                 }`}>
                                   Conf: {conf}
                                 </span>
                               )}
                             </div>
                             {trigger && (
-                              <p className="text-[11px] text-slate-500 font-medium">
+                              <p className="text-[11px] text-muted font-medium">
                                 Trigger: <HighlightMedicalText text={trigger} />
                               </p>
                             )}
@@ -1862,20 +1862,20 @@ export default function DoctorPortal({ doctor }) {
                 )}
 
                 {/* 6. Clinical Narrative & Physician Addendum */}
-                <div className="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 space-y-3">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                <div className="rounded-2xl border-2 border-vaidy p-4 sm:p-5 space-y-3">
+                  <span className="text-[10px] font-black text-muted uppercase tracking-wider block">
                     Clinical Assessment &amp; Notes
                   </span>
-                  <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 leading-relaxed">
+                  <div className="p-3.5  rounded-xl border border-vaidy text-xs font-medium text-primary leading-relaxed">
                     <HighlightMedicalText text={triage.clinical_note || 'Routine consultation recorded.'} />
                   </div>
 
                   {editFields.doctor_notes && (
-                    <div className="pt-3 border-t border-dashed border-slate-200">
-                      <span className="text-[10px] font-black text-clinical-600 uppercase tracking-wider block mb-1">
+                    <div className="pt-3 border-t border-dashed border-vaidy">
+                      <span className="text-[10px] font-black text-accent uppercase tracking-wider block mb-1">
                         Physician Addendum &amp; Treatment Plan
                       </span>
-                      <p className="p-3 bg-clinical-50/40 rounded-xl border border-clinical-200 text-xs text-slate-800 italic leading-relaxed">
+                      <p className="p-3 bg-clinical-50/40 rounded-xl border border-clinical-200 text-xs text-primary italic leading-relaxed">
                         {editFields.doctor_notes}
                       </p>
                     </div>
@@ -1885,25 +1885,25 @@ export default function DoctorPortal({ doctor }) {
                 {/* 7. Official Physician Attestation / Sign-off */}
                 <div className="pt-4 border-t-2 border-slate-900/80 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs font-black text-slate-900">
+                    <div className="text-xs font-black text-primary">
                       Attending Physician: {doctor?.name || 'Dr. Medical Officer, MD'}
                     </div>
-                    <div className="text-[10px] text-slate-500 font-semibold">
+                    <div className="text-[10px] text-muted font-semibold">
                       Medical Registration No: MCI-2024-883491 • Verified Electronic Health Record
                     </div>
                   </div>
 
                   <div className="text-center sm:text-right">
-                    <div className="inline-block border-b border-slate-400 w-44 pb-1 text-center font-mono text-[10px] text-slate-400 italic">
+                    <div className="inline-block border-b border-slate-400 w-44 pb-1 text-center font-mono text-[10px] text-muted italic">
                       [Digital Physician Attestation]
                     </div>
-                    <div className="text-[9px] text-slate-400 font-bold mt-1">Authorized Electronic Signature</div>
+                    <div className="text-[9px] text-muted font-bold mt-1">Authorized Electronic Signature</div>
                   </div>
                 </div>
 
                 {/* Document Legal Footer */}
                 <div className="text-center pt-2 border-t border-slate-100">
-                  <p className="text-[9px] text-slate-400 font-semibold">
+                  <p className="text-[9px] text-muted font-semibold">
                     CONFIDENTIAL PATIENT RECORD • Generated by VAIDYcare-AI Clinical Engine • Requires physician review and sign-off before clinical administration.
                   </p>
                 </div>
@@ -1913,9 +1913,9 @@ export default function DoctorPortal({ doctor }) {
 
           {/* ── TAB: FULL HISTORY ─────────────────────────────────────────── */}
           {activeTab === 'history' && (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+            <div className="rounded-3xl border border-vaidy/80 p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-black text-clinical-600 uppercase tracking-wider">Complete Clinical History (SOCRATES)</span>
+                <span className="text-[11px] font-black text-accent uppercase tracking-wider">Complete Clinical History (SOCRATES)</span>
                 <div className="flex items-center gap-3 text-[9px] font-black uppercase tracking-wider">
                   <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Critical</span>
                   <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Watch</span>
@@ -1939,7 +1939,7 @@ export default function DoctorPortal({ doctor }) {
                 const sectionFlags = allVals.map(([k, v]) => getAnswerFlag(k, v));
                 const sectionHasRed = sectionFlags.includes('RED');
                 const sectionHasYellow = !sectionHasRed && sectionFlags.includes('YELLOW');
-                const sectionBorder = sectionHasRed ? 'border-rose-200 bg-rose-50/30' : sectionHasYellow ? 'border-amber-200 bg-amber-50/20' : 'border-slate-100 bg-slate-50/50';
+                const sectionBorder = sectionHasRed ? 'border-rose-200 bg-rose-50/30' : sectionHasYellow ? 'border-amber-200 bg-amber-50/20' : 'border-slate-100 /50';
 
                 return (
                 <div key={si} className={`rounded-2xl border p-4 ${sectionBorder}`}>
@@ -1947,7 +1947,7 @@ export default function DoctorPortal({ doctor }) {
                     <span className={`w-6 h-6 rounded-lg text-white text-[10px] font-black flex items-center justify-center ${
                       sectionHasRed ? 'bg-rose-500' : sectionHasYellow ? 'bg-amber-500' : 'bg-clinical-600'
                     }`}>{section.icon}</span>
-                    <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wide">{section.label}</span>
+                    <span className="text-xs font-extrabold text-secondary uppercase tracking-wide">{section.label}</span>
                     {sectionHasRed && <span className="ml-auto text-[8px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 uppercase tracking-wide">🔴 Needs Attention</span>}
                     {sectionHasYellow && <span className="ml-auto text-[8px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200 uppercase tracking-wide">🟡 Watch</span>}
                   </div>
@@ -1996,19 +1996,19 @@ export default function DoctorPortal({ doctor }) {
 
           {/* ── TAB: AYUSH DASHAVIDHA PARIKSHA ────────────────────────────── */}
           {activeTab === 'ayush' && ayushData && (
-            <div className="bg-white rounded-3xl border border-emerald-200 p-5 shadow-sm">
+            <div className="rounded-3xl border border-emerald-200 p-5 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-xl">Y</span>
                 <div>
                   <span className="text-[11px] font-black text-emerald-600 uppercase tracking-wider block">Dashavidha Pariksha</span>
-                  <span className="text-xs text-slate-400 font-semibold">10-Parameter Ayurvedic Examination</span>
+                  <span className="text-xs text-muted font-semibold">10-Parameter Ayurvedic Examination</span>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {Object.entries(ayushData).map(([key, value]) => value && value !== 'Not reported' && (
                   <div key={key} className="p-3.5 rounded-2xl border border-emerald-100 bg-emerald-50/50">
                     <span className="text-[10px] font-black text-emerald-600 uppercase tracking-wider block mb-0.5">{AYUSH_PARAM_LABELS[key] || key}</span>
-                    <span className="text-sm font-bold text-slate-800 leading-snug">{Array.isArray(value) ? value.join(', ') : value}</span>
+                    <span className="text-sm font-bold text-primary leading-snug">{Array.isArray(value) ? value.join(', ') : value}</span>
                   </div>
                 ))}
               </div>
@@ -2018,7 +2018,7 @@ export default function DoctorPortal({ doctor }) {
           {/* ── TAB: DOCUMENTS ────────────────────────────────────────────── */}
           {activeTab === 'documents' && docs.length > 0 && (
             <div className="space-y-4">
-              <span className="text-[11px] font-black text-clinical-600 uppercase tracking-wider block px-1">Multimodal Diagnostic Analysis ({docs.length} Records)</span>
+              <span className="text-[11px] font-black text-accent uppercase tracking-wider block px-1">Multimodal Diagnostic Analysis ({docs.length} Records)</span>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {docs.map((doc, idx) => {
                   const extracted = doc.extracted_data || doc.ai_prediction || {};
@@ -2028,20 +2028,20 @@ export default function DoctorPortal({ doctor }) {
                   const biomarkers = extracted.biomarkers || doc.biomarkers || [];
                   const imageUrl = getImageUrl(doc.file_path);
                   return (
-                    <div key={idx} className="bg-white rounded-3xl border-2 border-slate-200/90 p-5 shadow-sm hover:border-clinical-300 hover:shadow-md transition-all">
+                    <div key={idx} className="rounded-3xl border-2 border-vaidy/90 p-5 shadow-sm hover:border-clinical-300 hover:shadow-md transition-all">
                       <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                         <span className={`px-3 py-1 rounded-xl text-[10px] font-black uppercase border ${badge.color}`}>{extracted.category_label || badge.label}</span>
                         {doc.file_path && (
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => setActiveImage({ url: imageUrl, title: doc.original_name || doc.doc_type, docType: doc.doc_type })}
-                              className="text-xs font-black text-clinical-600 hover:text-clinical-800 bg-clinical-50 px-2.5 py-1 rounded-lg border border-clinical-200 flex items-center gap-1 active:scale-95"
+                              className="text-xs font-black text-accent hover:text-clinical-800 bg-clinical-50 px-2.5 py-1 rounded-lg border border-clinical-200 flex items-center gap-1 active:scale-95"
                             >
                               👁️ View Scan
                             </button>
                             <button
                               onClick={() => window.open(imageUrl, '_blank')}
-                              className="text-xs font-bold text-slate-500 hover:text-slate-800 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200"
+                              className="text-xs font-bold text-muted hover:text-primary  px-2 py-1 rounded-lg border border-vaidy"
                               title="Open in new tab"
                             >
                               ↗
@@ -2052,7 +2052,7 @@ export default function DoctorPortal({ doctor }) {
                       {doc.file_path && (
                         <div
                           onClick={() => setActiveImage({ url: imageUrl, title: doc.original_name || doc.doc_type, docType: doc.doc_type })}
-                          className="w-full h-44 rounded-2xl overflow-hidden mb-4 bg-slate-900 border border-slate-200 cursor-pointer group relative shadow-inner"
+                          className="w-full h-44 rounded-2xl overflow-hidden mb-4 bg-slate-900 border border-vaidy cursor-pointer group relative shadow-inner"
                         >
                           <img src={imageUrl} alt="Scan" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onError={e => { e.target.onerror=null; e.target.src='https://placehold.co/600x300?text=Document'; }} />
                           <div className="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white font-black text-xs transition-opacity gap-1.5">
@@ -2060,9 +2060,9 @@ export default function DoctorPortal({ doctor }) {
                           </div>
                         </div>
                       )}
-                      <div className="mb-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                        <span className="text-[9px] font-black uppercase tracking-widest text-clinical-600 block">Primary Clinical Impression</span>
-                        <h4 className="text-sm font-black text-slate-900 mt-0.5 leading-snug">
+                      <div className="mb-3  p-3 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-accent block">Primary Clinical Impression</span>
+                        <h4 className="text-sm font-black text-primary mt-0.5 leading-snug">
                           <HighlightMedicalText text={extracted.predicted_condition || extracted.one_line_summary || doc.original_name} />
                         </h4>
                       </div>
@@ -2088,8 +2088,8 @@ export default function DoctorPortal({ doctor }) {
                         <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200 mb-3">
                           <span className="text-[10px] font-black uppercase text-amber-800 block mb-2">Extracted Medicines</span>
                           {medications.map((med, mIdx) => (
-                            <div key={mIdx} className="bg-white p-2 rounded-xl border border-amber-200 text-xs flex justify-between mb-1">
-                              <span className="font-black">{med.drug_name} <span className="text-slate-400 font-bold">({med.dosage})</span></span>
+                            <div key={mIdx} className="p-2 rounded-xl border border-amber-200 text-xs flex justify-between mb-1">
+                              <span className="font-black">{med.drug_name} <span className="text-muted font-bold">({med.dosage})</span></span>
                               <span className="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">{med.frequency}</span>
                             </div>
                           ))}
@@ -2097,9 +2097,9 @@ export default function DoctorPortal({ doctor }) {
                       )}
                       {biomarkers.length > 0 && (
                         <div className="mt-3 pt-3 border-t border-slate-100 overflow-x-auto">
-                          <span className="text-[10px] font-black uppercase text-slate-400 block mb-2">Lab Biomarkers</span>
+                          <span className="text-[10px] font-black uppercase text-muted block mb-2">Lab Biomarkers</span>
                           <table className="w-full text-xs">
-                            <thead><tr className="text-slate-400 font-extrabold uppercase text-[10px] border-b"><th className="pb-1 text-left">Parameter</th><th className="pb-1 text-left">Value</th><th className="pb-1 text-left">Reference</th><th className="pb-1 text-right">Flag</th></tr></thead>
+                            <thead><tr className="text-muted font-extrabold uppercase text-[10px] border-b"><th className="pb-1 text-left">Parameter</th><th className="pb-1 text-left">Value</th><th className="pb-1 text-left">Reference</th><th className="pb-1 text-right">Flag</th></tr></thead>
                             <tbody className="divide-y divide-slate-100">
                               {biomarkers.map((b, bIdx) => {
                                 const val = b.value ?? b.measured_value ?? 'N/A';
@@ -2107,10 +2107,10 @@ export default function DoctorPortal({ doctor }) {
                                 const flag = (b.flag || b.status || 'NORMAL').toUpperCase();
                                 const flagStyle = flag === 'CRITICAL' || flag === 'HIGH' ? 'bg-rose-100 text-rose-800 border-rose-300' : flag === 'LOW' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
                                 return (
-                                  <tr key={bIdx} className="hover:bg-slate-50/50">
+                                  <tr key={bIdx} className="hover:/50">
                                     <td className="py-1.5 font-bold">{b.name}</td>
-                                    <td className="py-1.5 font-mono font-bold">{val} <span className="text-[10px] text-slate-400">{b.unit || ''}</span></td>
-                                    <td className="py-1.5 font-mono text-[11px] text-slate-400">{ref}</td>
+                                    <td className="py-1.5 font-mono font-bold">{val} <span className="text-[10px] text-muted">{b.unit || ''}</span></td>
+                                    <td className="py-1.5 font-mono text-[11px] text-muted">{ref}</td>
                                     <td className="py-1.5 text-right"><span className={`px-2 py-0.5 rounded-lg border text-[10px] font-black ${flagStyle}`}>{flag}</span></td>
                                   </tr>
                                 );
@@ -2126,7 +2126,7 @@ export default function DoctorPortal({ doctor }) {
             </div>
           )}
           {activeTab === 'documents' && docs.length === 0 && (
-            <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-400">
+            <div className="rounded-3xl border border-vaidy p-10 text-center text-muted">
               <p className="text-2xl mb-2">No documents uploaded</p>
               <p className="text-xs font-semibold">Patient did not upload any diagnostic records during registration.</p>
             </div>
@@ -2134,7 +2134,7 @@ export default function DoctorPortal({ doctor }) {
 
           {/* ── TAB: RX SCANNER ──────────────────────────────────────── */}
           {activeTab === 'rx' && (
-            <div className="bg-white rounded-3xl border border-violet-200 p-5 shadow-sm">
+            <div className="rounded-3xl border border-violet-200 p-5 shadow-sm">
               <PrescriptionScanner
                 patientName={patient?.full_name}
                 patientAge={patient?.age}

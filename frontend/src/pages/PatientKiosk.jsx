@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE } from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
 import { animateSplitText, animateStaggerCards, animateTabTransition, animateScaleIn, gsap } from '../utils/animations';
@@ -222,25 +222,38 @@ export default function PatientKiosk({ user }) {
 
   const stepLabels = ['Details', 'Care Mode', 'Complaint', 'Interview', 'Documents', 'Submit'];
   const StepBar = () => (
-    <div className="flex items-center gap-1 mb-6">
-      {stepLabels.map((label, i) => (
-        <React.Fragment key={i}>
-          <div className="flex flex-col items-center">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black border-2 transition-all ${i < step ? 'bg-clinical-600 text-white border-clinical-600' : i === step ? 'bg-white text-clinical-700 border-clinical-600 shadow-md' : 'bg-slate-100 text-slate-400 border-slate-200'}`}>{i < step ? 'v' : i + 1}</div>
-            <span className={`text-[9px] font-bold mt-0.5 hidden sm:block ${i === step ? 'text-clinical-700' : 'text-slate-400'}`}>{label}</span>
-          </div>
-          {i < stepLabels.length - 1 && <div className={`flex-1 h-0.5 rounded-full transition-all ${i < step ? 'bg-clinical-500' : 'bg-slate-200'}`} />}
-        </React.Fragment>
-      ))}
+    <div style={{ marginBottom: 28 }}>
+      {/* Thin editorial step bar */}
+      <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+        {stepLabels.map((_, i) => (
+          <div key={i} style={{
+            flex: 1, height: 2, borderRadius: 2,
+            background: i < step ? 'var(--accent)' : i === step
+              ? 'linear-gradient(90deg, var(--accent) 0%, rgba(200,245,100,0.3) 100%)'
+              : 'var(--surface-4)',
+            transition: 'background 0.4s',
+          }} />
+        ))}
+      </div>
+      {/* Step labels */}
+      <div style={{ display: 'flex', gap: 4 }}>
+        {stepLabels.map((label, i) => (
+          <div key={i} style={{
+            flex: 1, textAlign: 'center',
+            fontSize: 9, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase',
+            color: i === step ? 'var(--accent)' : i < step ? 'var(--text-muted)' : 'var(--surface-4)',
+          }}>{label}</div>
+        ))}
+      </div>
     </div>
   );
 
   if (showEmergency) return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-red-900/95 backdrop-blur-sm p-6">
-      <div className="max-w-md w-full bg-white rounded-3xl p-8 text-center shadow-2xl border-4 border-red-500">
+    <div style={{position:"fixed",inset:0,zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(80,0,0,0.97)",backdropFilter:"blur(8px)",padding:24}}>
+      <div className="max-w-md w-full rounded-3xl p-8 text-center shadow-2xl border-4 border-red-500">
         <div className="text-6xl mb-4 animate-bounce">!</div>
         <h2 className="text-2xl font-black text-red-700 mb-2">Emergency Detected!</h2>
-        <p className="text-slate-700 font-semibold text-sm mb-6">Your symptoms suggest a <span className="text-red-600 font-black">medical emergency</span>. Please go to the <strong>Emergency Department immediately</strong> or call for help. Alert logged.</p>
+        <p className="text-secondary font-semibold text-sm mb-6">Your symptoms suggest a <span className="text-red-600 font-black">medical emergency</span>. Please go to the <strong>Emergency Department immediately</strong> or call for help. Alert logged.</p>
         <div className="text-3xl font-black text-red-600 mb-6">Emergency: 112</div>
         <button onClick={() => setShowEmergency(false)} className="w-full py-3 rounded-2xl bg-slate-800 text-white font-bold text-sm">I understand - continue registration</button>
       </div>
@@ -251,33 +264,33 @@ export default function PatientKiosk({ user }) {
     const risk = completedSession.triage?.risk_level || 'SAFE';
     const riskColor = risk === 'SEVERE' ? 'bg-rose-100 text-rose-800 border-rose-300' : risk === 'MODERATE' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
     return (
-      <div className="max-w-md mx-auto my-6">
-        <div ref={slipRef} id="printable-slip" className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-300 shadow-2xl text-slate-800">
-          <div className="flex items-center justify-between pb-4 border-b-2 border-dashed border-slate-200">
-            <div><h2 className="text-xl font-black font-heading text-slate-900">VAIDYcare-AI</h2><p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Official OPD Appointment Slip</p></div>
-            <span className="text-[10px] font-bold px-2 py-1 bg-slate-100 rounded text-slate-600">{new Date().toLocaleDateString()}</span>
+      <div style={{maxWidth:480,margin:"24px auto"}}>
+        <div ref={slipRef} id="printable-slip" className="rounded-3xl p-6 sm:p-8 border-2 border-vaidy shadow-2xl text-primary">
+          <div className="flex items-center justify-between pb-4 border-b-2 border-dashed border-vaidy">
+            <div><h2 className="text-xl font-black serif-heading text-primary">VAIDYcare-AI</h2><p className="text-[10px] font-bold text-muted uppercase tracking-widest">Official OPD Appointment Slip</p></div>
+            <span className="text-[10px] font-bold px-2 py-1  rounded text-secondary">{new Date().toLocaleDateString()}</span>
           </div>
-          <div className="my-5 p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-            <span className="text-[10px] font-extrabold text-clinical-600 tracking-widest uppercase">Queue Token Number</span>
-            <div className="text-4xl font-black font-heading text-slate-900 my-1">{completedSession.tokenNumber}</div>
+          <div className="my-5 p-5 rounded-2xl  border border-vaidy text-center">
+            <span className="text-[10px] font-extrabold text-accent tracking-widest uppercase">Queue Token Number</span>
+            <div className="text-4xl font-black serif-heading text-primary my-1">{completedSession.tokenNumber}</div>
             <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase inline-block border ${riskColor}`}>Triage: {risk} Priority</span>
           </div>
           <div className="space-y-1.5 text-xs border-y border-slate-100 py-3 mb-4">
-            <div className="flex justify-between"><span className="text-slate-400 font-semibold">Patient:</span><span className="font-extrabold">{formData.fullName}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400 font-semibold">Age / Gender:</span><span className="font-bold">{formData.age} Y - {formData.gender}</span></div>
+            <div className="flex justify-between"><span className="text-muted font-semibold">Patient:</span><span className="font-extrabold">{formData.fullName}</span></div>
+            <div className="flex justify-between"><span className="text-muted font-semibold">Age / Gender:</span><span className="font-bold">{formData.age} Y - {formData.gender}</span></div>
             {formData.bloodGroup && (
-              <div className="flex justify-between"><span className="text-slate-400 font-semibold">Blood Group:</span><span className="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">{formData.bloodGroup}</span></div>
+              <div className="flex justify-between"><span className="text-muted font-semibold">Blood Group:</span><span className="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">{formData.bloodGroup}</span></div>
             )}
-            <div className="flex justify-between"><span className="text-slate-400 font-semibold">Care Mode:</span><span className="font-bold uppercase">{careMode}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400 font-semibold">Interview:</span><span className="font-bold text-emerald-700">{Object.keys(answers).length} questions answered</span></div>
+            <div className="flex justify-between"><span className="text-muted font-semibold">Care Mode:</span><span className="font-bold uppercase">{careMode}</span></div>
+            <div className="flex justify-between"><span className="text-muted font-semibold">Interview:</span><span className="font-bold text-emerald-700">{Object.keys(answers).length} questions answered</span></div>
           </div>
           {completedSession.qrCodeBase64 && (
             <div className="text-center">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Scan at Doctor Desk</p>
-              <div className="p-2 bg-white inline-block border-2 border-slate-200 rounded-2xl"><img src={completedSession.qrCodeBase64} alt="Encounter QR" className="w-36 h-36 mx-auto rounded-lg" /></div>
+              <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Scan at Doctor Desk</p>
+              <div className="p-2 inline-block border-2 border-vaidy rounded-2xl"><img src={completedSession.qrCodeBase64} alt="Encounter QR" className="w-36 h-36 mx-auto rounded-lg" /></div>
             </div>
           )}
-          <p className="text-[9px] text-center text-slate-400 mt-4">Show this slip at OPD Desk. AI clinical summary synced to doctor screen.</p>
+          <p className="text-[9px] text-center text-muted mt-4">Show this slip at OPD Desk. AI clinical summary synced to doctor screen.</p>
         </div>
         <div className="flex gap-3 mt-4">
           <button onClick={() => window.print()} className="flex-1 py-3 rounded-xl bg-clinical-600 text-white text-xs font-bold shadow-md">Print Slip</button>
@@ -288,30 +301,30 @@ export default function PatientKiosk({ user }) {
   }
 
   if (step === 0) return (
-    <div className="max-w-2xl mx-auto">
-      <div ref={cardRef} className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-10">
+    <div style={{maxWidth:640,margin:"0 auto"}}>
+      <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
         <StepBar />
         <div className="flex items-center justify-between mb-6">
-          <div><span className="text-xs font-bold text-clinical-600 uppercase tracking-wider">{t('kiosk.step1', 'Step 1 of 6')}</span><h1 ref={headingRef} className="text-2xl font-black font-heading text-slate-900 mt-0.5">{t('kiosk.patientDetails', 'Patient Details')}</h1></div>
+          <div><span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step1', 'Step 1 of 6')}</span><h1 ref={headingRef} className="text-2xl font-black serif-heading text-primary mt-0.5">{t('kiosk.patientDetails', 'Patient Details')}</h1></div>
         </div>
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2"><label className="block text-xs font-bold text-slate-700 mb-1.5">{t('kiosk.fullName', 'Full Name')} *</label><input required value={formData.fullName} onChange={e => setFormData(p => ({...p, fullName: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-clinical-500/20 outline-none" placeholder={t('kiosk.fullName')} /></div>
-            <div><label className="block text-xs font-bold text-slate-700 mb-1.5">{t('kiosk.age', 'Age')} *</label><input type="number" required value={formData.age} onChange={e => setFormData(p => ({...p, age: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 outline-none" placeholder="Years" /></div>
+            <div className="sm:col-span-2"><label className="block text-xs font-bold text-secondary mb-1.5">{t('kiosk.fullName', 'Full Name')} *</label><input required value={formData.fullName} onChange={e => setFormData(p => ({...p, fullName: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-vaidy  focus:focus:ring-2 focus:ring-clinical-500/20 outline-none" placeholder={t('kiosk.fullName')} /></div>
+            <div><label className="block text-xs font-bold text-secondary mb-1.5">{t('kiosk.age', 'Age')} *</label><input type="number" required value={formData.age} onChange={e => setFormData(p => ({...p, age: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-vaidy  outline-none" placeholder="Years" /></div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-xs font-bold text-slate-700 mb-1.5">{t('kiosk.gender', 'Gender')}</label><select value={formData.gender} onChange={e => setFormData(p => ({...p, gender: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 outline-none"><option>Male</option><option>Female</option><option>Other</option></select></div>
-            <div><label className="block text-xs font-bold text-slate-700 mb-1.5">{t('kiosk.phone', 'Phone Number')} *</label><input type="tel" required value={formData.phone} onChange={e => setFormData(p => ({...p, phone: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 outline-none" placeholder="+91 9876543210" /></div>
+            <div><label className="block text-xs font-bold text-secondary mb-1.5">{t('kiosk.gender', 'Gender')}</label><select value={formData.gender} onChange={e => setFormData(p => ({...p, gender: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-vaidy  outline-none"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div><label className="block text-xs font-bold text-secondary mb-1.5">{t('kiosk.phone', 'Phone Number')} *</label><input type="tel" required value={formData.phone} onChange={e => setFormData(p => ({...p, phone: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-vaidy  outline-none" placeholder="+91 9876543210" /></div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('kiosk.abhaId', 'ABHA ID')}</label>
-              <input value={formData.abhaId} onChange={e => setFormData(p => ({...p, abhaId: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 outline-none font-mono" placeholder="XX-XXXX-XXXX-XXXX" maxLength={19} />
+              <label className="block text-xs font-bold text-secondary mb-1.5">{t('kiosk.abhaId', 'ABHA ID')}</label>
+              <input value={formData.abhaId} onChange={e => setFormData(p => ({...p, abhaId: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-vaidy  outline-none font-mono" placeholder="XX-XXXX-XXXX-XXXX" maxLength={19} />
               {formData.abhaId && !/^\d{2}-\d{4}-\d{4}-\d{4}$/.test(formData.abhaId) && <p className="text-[11px] text-amber-600 mt-1 font-semibold">Format: XX-XXXX-XXXX-XXXX</p>}
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('kiosk.bloodGroup', 'Blood Group (Optional)')}</label>
-              <select value={formData.bloodGroup} onChange={e => setFormData(p => ({...p, bloodGroup: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 outline-none">
+              <label className="block text-xs font-bold text-secondary mb-1.5">{t('kiosk.bloodGroup', 'Blood Group (Optional)')}</label>
+              <select value={formData.bloodGroup} onChange={e => setFormData(p => ({...p, bloodGroup: e.target.value}))} className="w-full px-4 py-2.5 text-sm rounded-xl border border-vaidy  outline-none">
                 <option value="">Don't Know / Not Tested</option>
                 <option value="A+">A+ (A Positive)</option>
                 <option value="A-">A- (A Negative)</option>
@@ -324,7 +337,7 @@ export default function PatientKiosk({ user }) {
               </select>
             </div>
           </div>
-          <button onClick={() => { if (!formData.fullName || !formData.age || !formData.phone) { setError('Please fill in Name, Age and Phone.'); return; } setError(''); setStep(1); }} className="w-full py-4 rounded-2xl bg-gradient-to-r from-clinical-600 to-brand-600 text-white font-black text-sm shadow-lg">{t('kiosk.continue', 'Continue')} &rarr;</button>
+          <button onClick={() => { if (!formData.fullName || !formData.age || !formData.phone) { setError('Please fill in Name, Age and Phone.'); return; } setError(''); setStep(1); }} className="w-full py-4 rounded-2xl btn-primary-inline font-black text-sm shadow-lg">{t('kiosk.continue', 'Continue')} &rarr;</button>
           {error && <p className="text-xs text-red-600 font-bold text-center">{error}</p>}
         </div>
       </div>
@@ -332,51 +345,51 @@ export default function PatientKiosk({ user }) {
   );
 
   if (step === 1) return (
-    <div className="max-w-2xl mx-auto">
-      <div ref={cardRef} className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-10">
+    <div style={{maxWidth:640,margin:"0 auto"}}>
+      <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
         <StepBar />
-        <span className="text-xs font-bold text-clinical-600 uppercase tracking-wider">{t('kiosk.step2', 'Step 2 of 6')}</span>
-        <h2 ref={headingRef} className="text-2xl font-black font-heading text-slate-900 mt-0.5 mb-6">{t('kiosk.selectCareMode', 'Select Care Mode')}</h2>
+        <span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step2', 'Step 2 of 6')}</span>
+        <h2 ref={headingRef} className="text-2xl font-black serif-heading text-primary mt-0.5 mb-6">{t('kiosk.selectCareMode', 'Select Care Mode')}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {[{value:'general',icon:'H',title:t('kiosk.generalOpd', 'General / Allopathy OPD'),desc:t('kiosk.generalDesc', 'Standard SOCRATES clinical history - 19 questions covering all medical systems')},
             {value:'ayush',icon:'Y',title:t('kiosk.ayushOpd', 'AYUSH / Ayurveda OPD'),desc:t('kiosk.ayushDesc', 'Full Dashavidha Pariksha (all 10 Ayurvedic parameters) + standard history - 31 questions')}
           ].map(opt => (
-            <button key={opt.value} onClick={() => setCareMode(opt.value)} className={`care-mode-opt p-6 rounded-2xl border-2 text-left transition-all ${careMode === opt.value ? (opt.value === 'ayush' ? 'border-emerald-500 bg-emerald-50' : 'border-clinical-500 bg-clinical-50') : 'border-slate-200 hover:border-slate-300 bg-white'}`}>
+            <button key={opt.value} onClick={() => setCareMode(opt.value)} className={`care-mode-opt p-6 rounded-2xl border-2 text-left transition-all ${careMode === opt.value ? (opt.value === 'ayush' ? 'border-emerald-500 bg-emerald-50' : 'border-clinical-500 bg-clinical-50') : 'border-vaidy hover:border-vaidy bg-white'}`}>
               <div className="text-2xl font-black mb-3">{opt.icon}</div>
-              <div className={`font-black text-base ${careMode === opt.value ? (opt.value === 'ayush' ? 'text-emerald-700' : 'text-clinical-700') : 'text-slate-800'}`}>{opt.title}</div>
-              <div className="text-xs text-slate-500 mt-1 font-medium leading-relaxed">{opt.desc}</div>
+              <div className={`font-black text-base ${careMode === opt.value ? (opt.value === 'ayush' ? 'text-emerald-700' : 'text-accent') : 'text-primary'}`}>{opt.title}</div>
+              <div className="text-xs text-muted mt-1 font-medium leading-relaxed">{opt.desc}</div>
               {careMode === opt.value && <div className={`mt-3 text-[10px] font-black px-2 py-0.5 rounded-full inline-block ${opt.value === 'ayush' ? 'bg-emerald-600 text-white' : 'bg-clinical-600 text-white'}`}>Selected</div>}
             </button>
           ))}
         </div>
         <div className="flex gap-3 mt-6">
-          <button onClick={() => setStep(0)} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">{t('kiosk.back', 'Back')}</button>
-          <button onClick={() => setStep(2)} className="flex-2 flex-grow-[2] py-3 rounded-2xl bg-gradient-to-r from-clinical-600 to-brand-600 text-white font-black text-sm shadow-lg">{t('kiosk.continue','Continue')} &rarr;</button>
+          <button onClick={() => setStep(0)} className="flex-1 py-3 rounded-xl border border-vaidy text-secondary text-xs font-bold">{t('kiosk.back', 'Back')}</button>
+          <button onClick={() => setStep(2)} className="flex-2 flex-grow-[2] py-3 rounded-2xl btn-primary-inline font-black text-sm shadow-lg">{t('kiosk.continue','Continue')} &rarr;</button>
         </div>
       </div>
     </div>
   );
 
   if (step === 2) return (
-    <div className="max-w-2xl mx-auto">
-      <div ref={cardRef} className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-10">
+    <div style={{maxWidth:640,margin:"0 auto"}}>
+      <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
         <StepBar />
-        <span className="text-xs font-bold text-clinical-600 uppercase tracking-wider">{t('kiosk.step3', 'Step 3 of 6')}</span>
-        <h2 ref={headingRef} className="text-2xl font-black font-heading text-slate-900 mt-0.5 mb-1">{t('kiosk.chiefComplaint','Chief Complaint')}</h2>
-        <p className="text-xs text-slate-400 mb-5">{t('kiosk.describeComplaint','Describe your main complaint')}</p>
+        <span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step3', 'Step 3 of 6')}</span>
+        <h2 ref={headingRef} className="text-2xl font-black serif-heading text-primary mt-0.5 mb-1">{t('kiosk.chiefComplaint','Chief Complaint')}</h2>
+        <p className="text-xs text-muted mb-5">{t('kiosk.describeComplaint','Describe your main complaint')}</p>
         <div className="mb-4">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-slate-700">{t('kiosk.describeComplaint','Describe your main complaint')}</label>
-            <button onClick={() => startVoice(txt => setFormData(p => ({...p, chiefComplaint: p.chiefComplaint ? p.chiefComplaint + ' ' + txt : txt})))} className={`text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 transition-all ${isListening ? 'bg-rose-500 text-white animate-pulse' : 'bg-clinical-50 text-clinical-700 border border-clinical-200'}`}>{isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.voiceInput', 'Voice Input')}</button>
+            <label className="text-xs font-bold text-secondary">{t('kiosk.describeComplaint','Describe your main complaint')}</label>
+            <button onClick={() => startVoice(txt => setFormData(p => ({...p, chiefComplaint: p.chiefComplaint ? p.chiefComplaint + ' ' + txt : txt})))} className={`text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 transition-all ${isListening ? 'bg-rose-500 text-white animate-pulse' : 'bg-clinical-50 text-accent border border-clinical-200'}`}>{isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.voiceInput', 'Voice Input')}</button>
           </div>
           <textarea
             required rows={3}
             value={formData.chiefComplaint}
             onChange={e => handleComplaintChange(e.target.value)}
-            className={`w-full p-3.5 text-sm rounded-xl border bg-slate-50 focus:bg-white outline-none resize-none transition-all ${
+            className={`w-full p-3.5 text-sm rounded-xl border  focus:outline-none resize-none transition-all ${
               liveCondition === 'RED' ? 'border-rose-400 ring-2 ring-rose-200' :
               liveCondition === 'YELLOW' ? 'border-amber-400 ring-1 ring-amber-100' :
-              'border-slate-200'
+              'border-vaidy'
             }`}
             placeholder="Describe your symptoms in your own words..."
           />
@@ -410,7 +423,7 @@ export default function PatientKiosk({ user }) {
 
               {/* Keyword badges by priority */}
               {liveKeywords.length > 0 && (
-                <div className="p-3 bg-white space-y-2">
+                <div className="p-3 space-y-2">
                   {/* RED */}
                   {liveKeywords.some(k => k.priority === 'RED') && (
                     <div>
@@ -458,23 +471,23 @@ export default function PatientKiosk({ user }) {
                       </div>
                     </div>
                   )}
-                  <p className="text-[9px] text-slate-400 font-semibold mt-1">Hover keywords for suspected disease &amp; ICD-10 code. Analysis updates as you type.</p>
+                  <p className="text-[9px] text-muted font-semibold mt-1">Hover keywords for suspected disease &amp; ICD-10 code. Analysis updates as you type.</p>
                 </div>
               )}
             </div>
           )}
         </div>
         <div className="mb-6">
-          <label className="block text-xs font-bold text-slate-700 mb-2">{t('Also experiencing (select all)','अन्य लक्षण')}</label>
+          <label className="block text-xs font-bold text-secondary mb-2">{t('Also experiencing (select all)','अन्य लक्षण')}</label>
           <div className="flex flex-wrap gap-2">
             {symptomOptions.map(({label, icon}) => { const sel = formData.symptoms.includes(label); return (
-              <button type="button" key={label} onClick={() => toggleSymptom(label)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all ${sel ? 'bg-clinical-600 text-white border-clinical-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`}><span>{icon}</span><span>{label}</span></button>
+              <button type="button" key={label} onClick={() => toggleSymptom(label)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all ${sel ? 'bg-clinical-600 text-white border-clinical-600 shadow-sm' : ' text-secondary border-vaidy hover:'}`}><span>{icon}</span><span>{label}</span></button>
             );})}
           </div>
         </div>
         <div className="flex gap-3">
-          <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">{t('kiosk.back', 'Back')}</button>
-          <button onClick={() => { if (!formData.chiefComplaint.trim()) { setError('Please describe your chief complaint.'); return; } setError(''); setQIndex(0); setStep(3); }} className="flex-2 flex-grow-[2] py-3 rounded-2xl bg-gradient-to-r from-clinical-600 to-brand-600 text-white font-black text-sm shadow-lg">{t('kiosk.startInterview','Start Interview')} &rarr;</button>
+          <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-xl border border-vaidy text-secondary text-xs font-bold">{t('kiosk.back', 'Back')}</button>
+          <button onClick={() => { if (!formData.chiefComplaint.trim()) { setError('Please describe your chief complaint.'); return; } setError(''); setQIndex(0); setStep(3); }} className="flex-2 flex-grow-[2] py-3 rounded-2xl btn-primary-inline font-black text-sm shadow-lg">{t('kiosk.startInterview','Start Interview')} &rarr;</button>
         </div>
         {error && <p className="text-xs text-red-600 font-bold text-center mt-2">{error}</p>}
       </div>
@@ -484,41 +497,41 @@ export default function PatientKiosk({ user }) {
   if (step === 3 && currentQ) {
     const questionText = t(currentQ.key, currentQ.text);
     return (
-      <div className="max-w-2xl mx-auto">
-        <div ref={cardRef} className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-10">
+      <div style={{maxWidth:640,margin:"0 auto"}}>
+        <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
           <StepBar />
           <div className="mb-5">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+            <div className="flex items-center justify-between text-xs font-bold text-muted mb-1.5">
               <span>{t('kiosk.clinicalInterview')} - {currentQ.section}</span>
               <span>{qIndex + 1} / {flow.length}</span>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-2"><div className="bg-gradient-to-r from-clinical-500 to-brand-500 h-2 rounded-full transition-all duration-500" style={{width:`${progress}%`}} /></div>
+            <div className="w-full  rounded-full h-2"><div className="bg-gradient-to-r from-clinical-500 to-brand-500 h-2 rounded-full transition-all duration-500" style={{width:`${progress}%`}} /></div>
           </div>
           <div ref={qCardRef} className="bg-gradient-to-br from-clinical-50 to-slate-50 border border-clinical-100 rounded-2xl p-6 mb-5">
             <div className="flex items-start gap-3">
               <div className="flex-1">
-                <span className="text-[11px] font-extrabold text-clinical-600 uppercase tracking-wider">{currentQ.section}</span>
-                <h3 ref={headingRef} className="text-lg sm:text-xl font-black text-slate-900 mt-1 leading-snug">{questionText}</h3>
+                <span className="text-[11px] font-extrabold text-accent uppercase tracking-wider">{currentQ.section}</span>
+                <h3 ref={headingRef} className="text-lg sm:text-xl font-black text-primary mt-1 leading-snug">{questionText}</h3>
               </div>
-              <button onClick={speakQuestion} title="Read aloud" className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-sm hover:bg-slate-50 shadow-sm transition font-bold">&#128266;</button>
+              <button onClick={speakQuestion} title="Read aloud" className="w-9 h-9 rounded-xl border border-vaidy flex items-center justify-center text-sm hover: shadow-sm transition font-bold">&#128266;</button>
             </div>
           </div>
           {currentQ.type === 'choice' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {currentQ.options.map(opt => (
-                <button key={opt} onClick={() => answerQuestion(opt)} className="px-4 py-3 text-sm font-semibold rounded-xl border-2 border-slate-200 bg-white hover:border-clinical-400 hover:bg-clinical-50 text-slate-700 transition-all text-left flex items-center gap-2 group">
-                  <span className="w-4 h-4 rounded-full border-2 border-slate-300 group-hover:border-clinical-500 transition-all flex-shrink-0" />{opt}
+                <button key={opt} onClick={() => answerQuestion(opt)} className="px-4 py-3 text-sm font-semibold rounded-xl border-2 border-vaidy hover:border-clinical-400 hover:bg-clinical-50 text-secondary transition-all text-left flex items-center gap-2 group">
+                  <span className="w-4 h-4 rounded-full border-2 border-vaidy group-hover:border-clinical-500 transition-all flex-shrink-0" />{opt}
                 </button>
               ))}
             </div>
           )}
           {currentQ.type === 'multi' && (
             <div>
-              <p className="text-xs text-slate-500 mb-2 font-semibold">{t('Select all that apply:','सभी लागू विकल्प चुनें:')}</p>
+              <p className="text-xs text-muted mb-2 font-semibold">{t('Select all that apply:','सभी लागू विकल्प चुनें:')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {currentQ.options.map(opt => { const sel = multiSelected.includes(opt); return (
-                  <button key={opt} onClick={() => toggleMulti(opt)} className={`px-4 py-3 text-sm font-semibold rounded-xl border-2 transition-all text-left flex items-center gap-2 ${sel ? 'border-clinical-500 bg-clinical-50 text-clinical-800' : 'border-slate-200 bg-white text-slate-700 hover:border-clinical-300'}`}>
-                    <span className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 text-[10px] transition-all ${sel ? 'bg-clinical-600 border-clinical-600 text-white' : 'border-slate-300'}`}>{sel ? 'v' : ''}</span>{opt}
+                  <button key={opt} onClick={() => toggleMulti(opt)} className={`px-4 py-3 text-sm font-semibold rounded-xl border-2 transition-all text-left flex items-center gap-2 ${sel ? 'border-clinical-500 bg-clinical-50 text-clinical-800' : 'border-vaidy text-secondary hover:border-clinical-300'}`}>
+                    <span className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 text-[10px] transition-all ${sel ? 'bg-clinical-600 border-clinical-600 text-white' : 'border-vaidy'}`}>{sel ? 'v' : ''}</span>{opt}
                   </button>
                 );})}
               </div>
@@ -526,9 +539,9 @@ export default function PatientKiosk({ user }) {
             </div>
           )}
           <div className="flex gap-2 mt-4">
-            <button onClick={() => startVoice(val => answerQuestion(val))} className={`flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-all ${isListening ? 'bg-rose-500 text-white border-rose-500 animate-pulse' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`}>{isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.answerVoice', 'Answer by Voice')}</button>
-            <button onClick={skipQuestion} className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 border border-slate-200 hover:bg-slate-50">{t('kiosk.skip', 'Skip')}</button>
-            <button onClick={goBack} className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 border border-slate-200 hover:bg-slate-50">{t('kiosk.back', 'Back')}</button>
+            <button onClick={() => startVoice(val => answerQuestion(val))} className={`flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-all ${isListening ? 'bg-rose-500 text-white border-rose-500 animate-pulse' : ' text-secondary border-vaidy hover:'}`}>{isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.answerVoice', 'Answer by Voice')}</button>
+            <button onClick={skipQuestion} className="px-4 py-2.5 rounded-xl text-xs font-bold text-muted border border-vaidy hover:">{t('kiosk.skip', 'Skip')}</button>
+            <button onClick={goBack} className="px-4 py-2.5 rounded-xl text-xs font-bold text-muted border border-vaidy hover:">{t('kiosk.back', 'Back')}</button>
           </div>
         </div>
       </div>
@@ -536,15 +549,15 @@ export default function PatientKiosk({ user }) {
   }
 
   if (step === 4) return (
-    <div className="max-w-2xl mx-auto">
-      <div ref={cardRef} className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-10">
+    <div style={{maxWidth:640,margin:"0 auto"}}>
+      <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
         <StepBar />
-        <span className="text-xs font-bold text-clinical-600 uppercase tracking-wider">{t('kiosk.step5', 'Step 5 of 6')}</span>
-        <h2 ref={headingRef} className="text-2xl font-black font-heading text-slate-900 mt-0.5 mb-1">{t('kiosk.uploadRecords','Upload Medical Records')}</h2>
-        <p className="text-xs text-slate-400 mb-6">Upload X-Rays, Lab Reports, Prescriptions. AI will analyze them.</p>
+        <span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step5', 'Step 5 of 6')}</span>
+        <h2 ref={headingRef} className="text-2xl font-black serif-heading text-primary mt-0.5 mb-1">{t('kiosk.uploadRecords','Upload Medical Records')}</h2>
+        <p className="text-xs text-muted mb-6">Upload X-Rays, Lab Reports, Prescriptions. AI will analyze them.</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {fileList.map((item, idx) => (
-            <div key={idx} className="relative group rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 aspect-square shadow-sm">
+            <div key={idx} className="relative group rounded-2xl border border-vaidy overflow-hidden  aspect-square shadow-sm">
               <img src={item.preview} alt="Upload" className="w-full h-full object-cover" />
               <button onClick={() => removeFile(idx)} className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold">X</button>
               <div className="absolute bottom-0 inset-x-0 bg-black/60 px-2 py-1 text-[10px] text-white truncate text-center">{item.name}</div>
@@ -553,12 +566,12 @@ export default function PatientKiosk({ user }) {
           <label className="border-2 border-dashed border-clinical-300 hover:border-clinical-500 bg-clinical-50/40 rounded-2xl flex flex-col items-center justify-center cursor-pointer aspect-square transition-all group">
             <input type="file" multiple accept="image/*,.pdf" onChange={handleAddFiles} className="hidden" />
             <div className="w-10 h-10 rounded-full bg-clinical-600 text-white flex items-center justify-center text-2xl font-bold shadow-md group-hover:scale-110 transition-transform">+</div>
-            <span className="text-xs font-bold text-clinical-700 mt-2">Add File</span>
+            <span className="text-xs font-bold text-accent mt-2">Add File</span>
           </label>
         </div>
         <div className="flex gap-3">
-          <button onClick={() => { setQIndex(flow.length - 1); setStep(3); }} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">{t('kiosk.back', 'Back')}</button>
-          <button onClick={() => setStep(5)} className="flex-2 flex-grow-[2] py-3 rounded-2xl bg-gradient-to-r from-clinical-600 to-brand-600 text-white font-black text-sm shadow-lg">{fileList.length > 0 ? `Continue with ${fileList.length} file(s)` : t('kiosk.skip', 'Skip') + ' & ' + t('kiosk.continue', 'Continue')} &rarr;</button>
+          <button onClick={() => { setQIndex(flow.length - 1); setStep(3); }} className="flex-1 py-3 rounded-xl border border-vaidy text-secondary text-xs font-bold">{t('kiosk.back', 'Back')}</button>
+          <button onClick={() => setStep(5)} className="flex-2 flex-grow-[2] py-3 rounded-2xl btn-primary-inline font-black text-sm shadow-lg">{fileList.length > 0 ? `Continue with ${fileList.length} file(s)` : t('kiosk.skip', 'Skip') + ' & ' + t('kiosk.continue', 'Continue')} &rarr;</button>
         </div>
       </div>
     </div>
@@ -596,16 +609,16 @@ export default function PatientKiosk({ user }) {
     const nonImageFiles = fileList.filter(f => !(/\.(jpe?g|png|webp|gif)$/i.test(f.name) || (f.file && f.file.type?.startsWith('image/'))));
 
     return (
-      <div className="max-w-2xl mx-auto">
-        <div ref={cardRef} className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-8">
+      <div style={{maxWidth:640,margin:"0 auto"}}>
+        <div ref={cardRef} className="rounded-3xl p-6 sm:p-8">
           <StepBar />
 
           {/* Header with print button */}
           <div className="flex items-start justify-between mb-5">
             <div>
-              <span className="text-xs font-bold text-clinical-600 uppercase tracking-wider">Step 6 of 6</span>
-              <h2 ref={headingRef} className="text-2xl font-black font-heading text-slate-900 mt-0.5">Review & Submit</h2>
-              <p className="text-xs text-slate-400 mt-0.5">Verify your information before submitting to the OPD system.</p>
+              <span className="text-xs font-bold text-accent uppercase tracking-wider">Step 6 of 6</span>
+              <h2 ref={headingRef} className="text-2xl font-black serif-heading text-primary mt-0.5">Review & Submit</h2>
+              <p className="text-xs text-muted mt-0.5">Verify your information before submitting to the OPD system.</p>
             </div>
             <button onClick={printReview} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shadow hover:bg-slate-800 transition-all flex-shrink-0">
               🖨 Print Preview
@@ -640,36 +653,36 @@ export default function PatientKiosk({ user }) {
             </div>
 
             {/* 1. Patient Details */}
-            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <div className=" rounded-2xl p-4 border border-slate-100">
+              <p className="text-[10px] font-extrabold text-muted uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded bg-clinical-600 text-white flex items-center justify-center text-[8px] font-black">P</span>
                 Patient Details
               </p>
               <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-xs">
-                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-slate-500">Name:</span><span className="font-bold">{formData.fullName || '—'}</span></div>
-                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-slate-500">Age / Gender:</span><span className="font-bold">{formData.age}Y – {formData.gender}</span></div>
-                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-slate-500">Phone:</span><span className="font-bold">{formData.phone || '—'}</span></div>
-                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-slate-500">Care Mode:</span><span className="font-bold uppercase">{careMode}</span></div>
-                {formData.abhaId && <div className="col-span-2 row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-slate-500">ABHA ID:</span><span className="font-mono font-bold">{formData.abhaId}</span></div>}
+                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-muted">Name:</span><span className="font-bold">{formData.fullName || '—'}</span></div>
+                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-muted">Age / Gender:</span><span className="font-bold">{formData.age}Y – {formData.gender}</span></div>
+                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-muted">Phone:</span><span className="font-bold">{formData.phone || '—'}</span></div>
+                <div className="row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-muted">Care Mode:</span><span className="font-bold uppercase">{careMode}</span></div>
+                {formData.abhaId && <div className="col-span-2 row" style={{ display:'flex', justifyContent:'space-between' }}><span className="text-muted">ABHA ID:</span><span className="font-mono font-bold">{formData.abhaId}</span></div>}
               </div>
             </div>
 
             {/* 2. Chief Complaint + Live AI Keywords */}
-            <div className={`rounded-2xl p-4 border-2 ${hasCriticalKeywords ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'}`}>
-              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <div className={`rounded-2xl p-4 border-2 ${hasCriticalKeywords ? 'bg-rose-50 border-rose-200' : 'border-vaidy'}`}>
+              <p className="text-[10px] font-extrabold text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded bg-rose-600 text-white flex items-center justify-center text-[8px] font-black">C</span>
                 Chief Complaint & AI Analysis
               </p>
-              <p className="text-sm font-bold text-slate-800 mb-3 bg-white px-3 py-2 rounded-xl border border-slate-100">
+              <p className="text-sm font-bold text-primary mb-3 px-3 py-2 rounded-xl border border-slate-100">
                 "{formData.chiefComplaint || 'No complaint entered'}"
               </p>
 
               {/* Additional symptoms */}
               {formData.symptoms.length > 0 && (
                 <div className="mb-3">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Additional Symptoms</span>
+                  <span className="text-[10px] font-bold text-muted uppercase block mb-1">Additional Symptoms</span>
                   <div className="flex flex-wrap gap-1">
-                    {formData.symptoms.map((s, i) => <span key={i} className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">{s}</span>)}
+                    {formData.symptoms.map((s, i) => <span key={i} className="text-[10px] font-bold px-2 py-0.5 rounded-full  text-secondary border border-vaidy">{s}</span>)}
                   </div>
                 </div>
               )}
@@ -677,7 +690,7 @@ export default function PatientKiosk({ user }) {
               {/* AI flagged keywords */}
               {liveKeywords.length > 0 && (
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1.5">🤖 AI Keyword Flags</span>
+                  <span className="text-[10px] font-bold text-muted uppercase block mb-1.5">🤖 AI Keyword Flags</span>
                   <div className="flex flex-wrap gap-1.5">
                     {redKws.map((k, i) => (
                       <span key={i} title={k.suspected_disease} className="text-[10px] font-black px-2 py-0.5 rounded-full border bg-rose-100 text-rose-800 border-rose-300">
@@ -724,7 +737,7 @@ export default function PatientKiosk({ user }) {
               const flagStyles = {
                 RED:    { card: 'bg-rose-50 border-rose-200', label: 'text-rose-400', value: 'text-rose-800 font-black', dot: 'bg-rose-500 animate-pulse' },
                 YELLOW: { card: 'bg-amber-50 border-amber-200', label: 'text-amber-500', value: 'text-amber-900 font-bold', dot: 'bg-amber-400' },
-                GREEN:  { card: 'bg-white border-slate-100', label: 'text-slate-400', value: 'text-slate-800 font-bold', dot: 'bg-emerald-400' },
+                GREEN:  { card: 'border-slate-100', label: 'text-muted', value: 'text-primary font-bold', dot: 'bg-emerald-400' },
               };
 
               const answeredQs = flow.filter(q => answers[q.key] && answers[q.key] !== 'Not reported');
@@ -732,9 +745,9 @@ export default function PatientKiosk({ user }) {
               const yellowCount = answeredQs.filter(q => getFlag(q.text, answers[q.key]) === 'YELLOW').length;
 
               return (
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                <div className=" rounded-2xl p-4 border border-slate-100">
                   <div className="flex items-center justify-between mb-3">
-                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <p className="text-[10px] font-extrabold text-muted uppercase tracking-wider flex items-center gap-1.5">
                       <span className="w-4 h-4 rounded bg-indigo-600 text-white flex items-center justify-center text-[8px] font-black">I</span>
                       Clinical Interview ({answeredQs.length}/{flow.length})
                     </p>
@@ -765,8 +778,8 @@ export default function PatientKiosk({ user }) {
 
             {/* 4. Uploaded Documents with Image Previews */}
             {fileList.length > 0 && (
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <div className=" rounded-2xl p-4 border border-slate-100">
+                <p className="text-[10px] font-extrabold text-muted uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <span className="w-4 h-4 rounded bg-teal-600 text-white flex items-center justify-center text-[8px] font-black">D</span>
                   Uploaded Documents ({fileList.length} file{fileList.length !== 1 ? 's' : ''}) — AI will scan
                 </p>
@@ -774,10 +787,10 @@ export default function PatientKiosk({ user }) {
                 {/* Image previews */}
                 {imageFiles.length > 0 && (
                   <div className="mb-3">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase block mb-2">Medical Images / Scans</span>
+                    <span className="text-[9px] font-bold text-muted uppercase block mb-2">Medical Images / Scans</span>
                     <div className="img-grid" style={{ display:'flex', flexWrap:'wrap', gap:'8px' }}>
                       {imageFiles.map((item, idx) => (
-                        <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-200 shadow-sm" style={{ width:'120px' }}>
+                        <div key={idx} className="relative rounded-xl overflow-hidden border border-vaidy shadow-sm" style={{ width:'120px' }}>
                           <img src={item.preview} alt={item.name} className="w-full h-24 object-cover" />
                           <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 py-1">
                             <span className="text-[8px] text-white font-bold truncate block">{item.name}</span>
@@ -792,13 +805,13 @@ export default function PatientKiosk({ user }) {
                 {/* Non-image files */}
                 {nonImageFiles.length > 0 && (
                   <div>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase block mb-2">Other Documents</span>
+                    <span className="text-[9px] font-bold text-muted uppercase block mb-2">Other Documents</span>
                     <div className="space-y-1.5">
                       {nonImageFiles.map((item, idx) => (
-                        <div key={idx} className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-slate-200">
+                        <div key={idx} className="flex items-center gap-2 rounded-lg px-3 py-2 border border-vaidy">
                           <span className="text-lg">📄</span>
                           <div>
-                            <span className="text-xs font-bold text-slate-700 block">{item.name}</span>
+                            <span className="text-xs font-bold text-secondary block">{item.name}</span>
                             <span className="text-[9px] text-teal-600 font-black">AI SCAN PENDING</span>
                           </div>
                         </div>
@@ -815,8 +828,8 @@ export default function PatientKiosk({ user }) {
           {error && <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Error: {error}</div>}
 
           <div className="flex gap-3 mt-5">
-            <button onClick={() => setStep(4)} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">{t('kiosk.back', 'Back')}</button>
-            <button onClick={handleSubmit} disabled={loading} className="flex-2 flex-grow-[2] py-4 rounded-2xl bg-gradient-to-r from-clinical-600 to-brand-600 text-white font-black text-sm shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
+            <button onClick={() => setStep(4)} className="flex-1 py-3 rounded-xl border border-vaidy text-secondary text-xs font-bold">{t('kiosk.back', 'Back')}</button>
+            <button onClick={handleSubmit} disabled={loading} className="flex-2 flex-grow-[2] py-4 rounded-2xl btn-primary-inline font-black text-sm shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
               {loading ? (
                 <><span className="animate-spin">⟳</span> Processing with AI...</>
               ) : (

@@ -1,4 +1,4 @@
-// frontend/src/components/PrescriptionScanner.jsx
+﻿// frontend/src/components/PrescriptionScanner.jsx
 // AI-powered handwritten prescription keyword extractor component.
 // Paste raw OCR text or type the prescription → instant structured drug output.
 
@@ -152,9 +152,9 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-[10px] font-black text-clinical-600 uppercase tracking-widest block">AI Prescription Analyzer</span>
-          <h3 ref={titleRef} className="text-base font-black text-slate-900">Handwritten Rx Keyword Extractor</h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">Paste OCR text or type the prescription → AI extracts drugs, doses, frequencies & flags</p>
+          <span className="text-[10px] font-black text-accent uppercase tracking-widest block">AI Prescription Analyzer</span>
+          <h3 ref={titleRef} className="text-base font-black text-primary">Handwritten Rx Keyword Extractor</h3>
+          <p className="text-[11px] text-muted mt-0.5">Paste OCR text or type the prescription → AI extracts drugs, doses, frequencies & flags</p>
         </div>
         <button onClick={loadDemo} className="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-black hover:bg-indigo-100 transition-all">
           Load Demo Rx
@@ -163,7 +163,7 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
 
       {/* ── Input textarea ─────────────────────────────────────────────────── */}
       <div>
-        <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
+        <label className="text-[10px] font-black text-muted uppercase tracking-wider block mb-1.5">
           Prescription Text (OCR or Typed)
         </label>
         <textarea
@@ -171,13 +171,13 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
           placeholder={`Paste handwritten prescription OCR text here...\n\nExample:\nDx: Hypertension\nMetformin 500mg BD after food x 30 days\nAmlodipine 5mg OD morning\nAvoid alcohol. Low salt diet.`}
-          className="w-full px-4 py-3 text-xs font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-clinical-400 resize-none transition-all leading-relaxed"
+          className="w-full px-4 py-3 text-xs font-mono text-secondary  border border-vaidy rounded-2xl outline-none focus:focus:border-clinical-400 resize-none transition-all leading-relaxed"
         />
         {error && <p className="text-xs text-rose-600 font-bold mt-1">⚠️ {error}</p>}
         <button
           onClick={() => analyzePrescription()}
           disabled={loading || !rawText.trim()}
-          className="mt-2 w-full py-3 rounded-2xl bg-gradient-to-r from-clinical-600 to-brand-600 text-white font-black text-sm shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="mt-2 w-full py-3 rounded-2xl btn-primary-inline font-black text-sm shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           {loading ? <><span className="animate-spin text-lg">⟳</span> Analyzing Prescription...</> : '🔍 Extract & Analyze Prescription'}
         </button>
@@ -233,22 +233,22 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
 
           {/* Instructions */}
           {result.special_instructions?.length > 0 && (
-            <div className="bg-slate-50 rounded-xl px-4 py-2.5 border border-slate-200 flex flex-wrap gap-1.5 items-center rx-stat-card">
-              <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider mr-1">Instructions:</span>
+            <div className=" rounded-xl px-4 py-2.5 border border-vaidy flex flex-wrap gap-1.5 items-center rx-stat-card">
+              <span className="text-[9px] font-black text-muted uppercase tracking-wider mr-1">Instructions:</span>
               {result.special_instructions.map((ins, i) => (
-                <span key={i} className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">{ins}</span>
+                <span key={i} className="text-[9px] font-bold px-2 py-0.5 rounded-full border border-vaidy text-secondary">{ins}</span>
               ))}
             </div>
           )}
 
           {/* Section tabs */}
-          <div className="flex gap-1 bg-slate-50 rounded-2xl p-1 border border-slate-200 w-fit">
+          <div className="flex gap-1  rounded-2xl p-1 border border-vaidy w-fit">
             {[
               { id: 'medicines', label: `💊 Medicines (${result.total_medicines})` },
               { id: 'symptoms', label: `🔬 Symptom Flags (${result.flagged_symptoms?.length || 0})` },
             ].map(tab => (
               <button key={tab.id} onClick={() => setActiveSection(tab.id)}
-                className={`px-4 py-1.5 rounded-xl text-xs font-black transition-all ${activeSection === tab.id ? 'bg-clinical-600 text-white shadow-sm' : 'text-slate-500 hover:bg-white hover:text-slate-800'}`}>
+                className={`px-4 py-1.5 rounded-xl text-xs font-black transition-all ${activeSection === tab.id ? 'bg-clinical-600 text-white shadow-sm' : 'text-muted hover:hover:text-primary'}`}>
                 {tab.label}
               </button>
             ))}
@@ -260,7 +260,7 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
             {activeSection === 'medicines' && (
               <div className="space-y-2">
                 {result.medicines.length === 0 ? (
-                  <div className="text-center py-8 text-slate-400 text-xs">No recognized drug names found. Try adding more details to the prescription text.</div>
+                  <div className="text-center py-8 text-muted text-xs">No recognized drug names found. Try adding more details to the prescription text.</div>
                 ) : (
                   result.medicines.map((med, i) => {
                     const st = FLAG_STYLES[med.flag] || FLAG_STYLES.GREEN;
@@ -270,8 +270,8 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
                           <div className="flex items-center gap-2">
                             <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${st.dot} mt-0.5`}></span>
                             <div>
-                              <span className="text-sm font-black text-slate-900">{med.drug_name}</span>
-                              <span className="ml-2 text-[10px] font-bold text-slate-500">{med.drug_class}</span>
+                              <span className="text-sm font-black text-primary">{med.drug_name}</span>
+                              <span className="ml-2 text-[10px] font-bold text-muted">{med.drug_class}</span>
                             </div>
                           </div>
                           <span className={`text-[8px] font-black px-2 py-0.5 rounded-full border uppercase flex-shrink-0 ${st.badge}`}>
@@ -280,27 +280,27 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
                         </div>
                         <div className="flex flex-wrap gap-2 ml-4">
                           {med.dosage && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold bg-white rounded-lg px-2 py-0.5 border border-slate-200">
-                              <span className="text-slate-400">Dose:</span> {med.dosage}
+                            <span className="flex items-center gap-1 text-[10px] font-bold rounded-lg px-2 py-0.5 border border-vaidy">
+                              <span className="text-muted">Dose:</span> {med.dosage}
                             </span>
                           )}
                           {med.frequency && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold bg-white rounded-lg px-2 py-0.5 border border-slate-200">
-                              <span className="text-slate-400">Freq:</span> {med.frequency}
+                            <span className="flex items-center gap-1 text-[10px] font-bold rounded-lg px-2 py-0.5 border border-vaidy">
+                              <span className="text-muted">Freq:</span> {med.frequency}
                             </span>
                           )}
                           {med.route && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold bg-white rounded-lg px-2 py-0.5 border border-slate-200">
-                              <span className="text-slate-400">Route:</span> {med.route}
+                            <span className="flex items-center gap-1 text-[10px] font-bold rounded-lg px-2 py-0.5 border border-vaidy">
+                              <span className="text-muted">Route:</span> {med.route}
                             </span>
                           )}
                           {med.duration && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold bg-white rounded-lg px-2 py-0.5 border border-slate-200">
-                              <span className="text-slate-400">For:</span> {med.duration}
+                            <span className="flex items-center gap-1 text-[10px] font-bold rounded-lg px-2 py-0.5 border border-vaidy">
+                              <span className="text-muted">For:</span> {med.duration}
                             </span>
                           )}
-                          <span className="flex items-center gap-1 text-[10px] font-bold bg-white rounded-lg px-2 py-0.5 border border-slate-200">
-                            <span className="text-slate-400">Use:</span> {med.typical_use}
+                          <span className="flex items-center gap-1 text-[10px] font-bold rounded-lg px-2 py-0.5 border border-vaidy">
+                            <span className="text-muted">Use:</span> {med.typical_use}
                           </span>
                         </div>
                       </div>
@@ -314,7 +314,7 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
             {activeSection === 'symptoms' && (
               <div>
                 {(!result.flagged_symptoms || result.flagged_symptoms.length === 0) ? (
-                  <div className="text-center py-8 text-slate-400 text-xs">No clinical symptom keywords detected in this prescription.</div>
+                  <div className="text-center py-8 text-muted text-xs">No clinical symptom keywords detected in this prescription.</div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {result.flagged_symptoms.map((k, i) => {
@@ -324,10 +324,10 @@ export default function PrescriptionScanner({ patientName, patientAge }) {
                           className={`border rounded-xl px-3 py-2 cursor-help ${st.card} rx-stat-card`}>
                           <div className="flex items-center gap-1.5">
                             <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`}></span>
-                            <span className="text-xs font-black text-slate-800">{k.keyword}</span>
+                            <span className="text-xs font-black text-primary">{k.keyword}</span>
                           </div>
-                          <div className="mt-0.5 ml-3 text-[9px] font-bold text-slate-500">{k.suspected_disease}</div>
-                          {k.icd_code && <div className="ml-3 text-[8px] font-mono text-slate-400">ICD: {k.icd_code}</div>}
+                          <div className="mt-0.5 ml-3 text-[9px] font-bold text-muted">{k.suspected_disease}</div>
+                          {k.icd_code && <div className="ml-3 text-[8px] font-mono text-muted">ICD: {k.icd_code}</div>}
                         </div>
                       );
                     })}
