@@ -5,7 +5,7 @@ import re
 import os
 import shutil
 import tempfile
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Union
 from radiology_engine import analyze_uploaded_document
 from clinical_engine import predict_differential_diagnosis, generate_clinical_soap
 
@@ -888,7 +888,7 @@ def parse_prescription_text(raw_text: str) -> dict:
 class PrescriptionRequest(BaseModel):
     raw_text: str
     patient_name: Optional[str] = None
-    patient_age:  Optional[str] = None
+    patient_age:  Optional[Union[str, int, float]] = None
 
 @app.post("/api/ai/parse-prescription")
 def parse_prescription(req: PrescriptionRequest):
