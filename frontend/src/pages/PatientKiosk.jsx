@@ -169,10 +169,22 @@ export default function PatientKiosk({ user, onOpenAccount }) {
     const r = new SR();
     r.lang = currentVoiceCode;
     r.continuous = false;
+    r.interimResults = false;
+    r.maxAlternatives = 1;
+    let handled = false;
     r.onstart = () => setIsListening(true);
     r.onend = () => setIsListening(false);
     r.onerror = () => setIsListening(false);
-    r.onresult = (e) => onResult(e.results[0][0].transcript);
+    r.onresult = (e) => {
+      if (handled) return;
+      const last = e.results[e.results.length - 1];
+      if (last && last.isFinal === false) return;
+      const transcript = (last?.[0]?.transcript || '').trim();
+      if (!transcript) return;
+      handled = true;
+      onResult(transcript);
+      try { r.stop(); } catch {}
+    };
     r.start();
   };
 
@@ -616,7 +628,10 @@ export default function PatientKiosk({ user, onOpenAccount }) {
             <label className="text-xs font-bold text-secondary">{t('kiosk.describeComplaint','Describe your main complaint')}</label>
             <button
               type="button"
-              onClick={() => startVoice(txt => setFormData(p => ({...p, chiefComplaint: p.chiefComplaint ? p.chiefComplaint + ' ' + txt : txt})))}
+              onClick={() => startVoice(txt => {
+                const updated = formData.chiefComplaint ? `${formData.chiefComplaint.trim()} ${txt}` : txt;
+                handleComplaintChange(updated);
+              })}
               className="btn"
               style={{
                 padding: '6px 14px',
