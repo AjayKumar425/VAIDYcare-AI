@@ -56,6 +56,12 @@ const EncounterSchema = new mongoose.Schema({
   documents: [DocumentSchema],
   qr_code_data: { type: String, required: true },
   status: { type: String, default: 'WAITING' },
+  assigned_doctor: {
+    doctor_id:      { type: String, default: null },
+    name:           { type: String, default: null },
+    specialization: { type: String, default: null },
+    license_number: { type: String, default: null }
+  },
   doctor_notes: { type: String, default: '' },
   soap_note: {
     subjective:      { type: String, default: '' },

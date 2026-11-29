@@ -658,7 +658,13 @@ export default function DoctorPortal({ doctor }) {
     if (!targetToken) return;
     setSoapLoading(true); setSoapError(''); setSoapSaved(false);
     try {
-      const res = await fetch(`${API_BASE}/api/doctor/encounter/${targetToken}/soap`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/doctor/encounter/${targetToken}/soap`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          doctor: doctor ? { id: doctor.id || doctor._id, name: doctor.name, specialization: doctor.specialization, licenseNumber: doctor.licenseNumber } : null,
+        }),
+      });
       const result = await res.json();
       if (!result.success) throw new Error(result.error || 'SOAP generation failed');
       const note = result.soap_note;
@@ -684,7 +690,11 @@ export default function DoctorPortal({ doctor }) {
       const res = await fetch(`${API_BASE}/api/doctor/encounter/${targetToken}/soap`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...soapEdits, is_finalized: finalize }),
+        body: JSON.stringify({
+          ...soapEdits,
+          is_finalized: finalize,
+          doctor: doctor ? { id: doctor.id || doctor._id, name: doctor.name, specialization: doctor.specialization, licenseNumber: doctor.licenseNumber } : null,
+        }),
       });
       const result = await res.json();
       if (!result.success) throw new Error(result.error || 'Save failed');
@@ -707,6 +717,8 @@ export default function DoctorPortal({ doctor }) {
       if (phone)    params.set('phone', phone);
       if (abha_id)  params.set('abha_id', abha_id);
       if (currentToken) params.set('exclude_token', currentToken);
+      if (doctor?.id || doctor?._id) params.set('doctor_id', doctor.id || doctor._id);
+      if (doctor?.name) params.set('doctor_name', doctor.name);
       const res = await fetch(`${API_BASE}/api/doctor/patient-history?${params}`);
       const result = await res.json();
       if (!result.success) throw new Error(result.error || 'History lookup failed');
@@ -723,7 +735,10 @@ export default function DoctorPortal({ doctor }) {
       const res = await fetch(`${API_BASE}/api/doctor/encounter/${targetToken}/summary`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editFields),
+        body: JSON.stringify({
+          ...editFields,
+          doctor: doctor ? { id: doctor.id || doctor._id, name: doctor.name, specialization: doctor.specialization, licenseNumber: doctor.licenseNumber } : null,
+        }),
       });
       const result = await res.json();
       if (!result.success) throw new Error(result.message || 'Save failed');
@@ -1225,20 +1240,81 @@ export default function DoctorPortal({ doctor }) {
 
               {/* History loaded */}
               {!ehrLoading && ehrHistory && (
-                <div className="space-y-3">
-                  {/* Stats bar */}
-                  <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-4">
+                  {/* Stats bar: Same Doctor vs Other Doctors */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
-                      { label: 'Total Visits', value: ehrHistory.total_visits, color: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
-                      { label: 'Prior Visits', value: ehrHistory.encounters.length, color: 'bg-violet-50 text-violet-800 border-violet-200' },
-                      { label: 'Patient', value: ehrHistory.patient_name, color: ' text-primary border-vaidy', small: true },
-                    ].map(({ label, value, color, small }) => (
-                      <div key={label} className={`rounded-2xl border p-4 text-center ${color}`}>
-                        <div className={`font-black ${small ? 'text-sm truncate' : 'text-2xl'}`}>{value}</div>
-                        <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5 opacity-70">{label}</div>
+                      { label: 'Total Visits', value: ehrHistory.total_visits ?? 0, accent: false },
+                      { label: 'With You (Same Dr)', value: ehrHistory.same_doctor_visits ?? 0, accent: true },
+                      { label: 'Other Doctors', value: ehrHistory.other_doctor_visits ?? 0, accent: false },
+                      { label: 'Unassigned / Walk-in', value: ehrHistory.unassigned_visits ?? 0, accent: false },
+                    ].map(({ label, value, accent }) => (
+                      <div
+                        key={label}
+                        style={{
+                          borderRadius: 16,
+                          padding: 14,
+                          textAlign: 'center',
+                          background: accent ? 'var(--accent-dim)' : 'var(--surface-2)',
+                          border: `1px solid ${accent ? 'var(--accent-border)' : 'var(--border)'}`,
+                        }}
+                      >
+                        <div style={{ fontSize: '1.5rem', fontWeight: 900, color: accent ? 'var(--accent)' : 'var(--text-primary)' }}>
+                          {value}
+                        </div>
+                        <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--text-muted)', marginTop: 2 }}>
+                          {label}
+                        </div>
                       </div>
                     ))}
                   </div>
+
+                  {/* Per-Doctor Visit Breakdown */}
+                  {ehrHistory.doctor_breakdown && ehrHistory.doctor_breakdown.length > 0 && (
+                    <div style={{
+                      background: 'var(--surface-2)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 18,
+                      padding: 16,
+                    }}>
+                      <div style={{ fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--text-muted)', marginBottom: 10 }}>
+                        Doctor Visit Breakdown ({ehrHistory.patient_name})
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        {ehrHistory.doctor_breakdown.map((doc, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 10,
+                              padding: '8px 12px',
+                              borderRadius: 12,
+                              background: doc.is_current_doctor ? 'var(--accent-dim)' : 'var(--surface-3)',
+                              border: `1px solid ${doc.is_current_doctor ? 'var(--accent-border)' : 'var(--border)'}`,
+                            }}
+                          >
+                            <div>
+                              <div style={{ fontSize: 12, fontWeight: 700, color: doc.is_current_doctor ? 'var(--accent)' : 'var(--text-primary)' }}>
+                                Dr. {doc.doctor_name} {doc.is_current_doctor ? '(You)' : ''}
+                              </div>
+                              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                                {doc.specialization || 'General OPD'}
+                              </div>
+                            </div>
+                            <span className={`badge ${doc.is_current_doctor ? 'badge-accent' : ''}`} style={{
+                              fontSize: 10,
+                              padding: '2px 8px',
+                              color: doc.is_current_doctor ? 'var(--accent)' : 'var(--text-primary)',
+                              borderColor: doc.is_current_doctor ? 'var(--accent-border)' : 'var(--border)',
+                            }}>
+                              {doc.visit_count} {doc.visit_count === 1 ? 'visit' : 'visits'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {ehrHistory.encounters.length === 0 ? (
                     <div className="rounded-3xl border border-dashed border-vaidy p-10 text-center">
@@ -1269,6 +1345,11 @@ export default function DoctorPortal({ doctor }) {
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="text-xs font-black text-primary font-mono">{enc.token_number}</span>
                                   <span className={`text-[9px] font-black px-2 py-0.5 rounded-full border ${riskColors[enc.risk_level] || riskColors.SAFE}`}>{enc.risk_level} RISK</span>
+                                  {enc.doctor_name && (
+                                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${enc.is_same_doctor ? 'badge-accent' : 'border-vaidy text-secondary'}`}>
+                                      {enc.is_same_doctor ? 'With You' : `Dr. ${enc.doctor_name}`}
+                                    </span>
+                                  )}
                                   {enc.soap_note && <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">✓ SOAP</span>}
                                   {enc.doc_count > 0 && <span className="text-[9px] font-bold text-muted">{enc.doc_count} doc{enc.doc_count > 1 ? 's' : ''}</span>}
                                 </div>
