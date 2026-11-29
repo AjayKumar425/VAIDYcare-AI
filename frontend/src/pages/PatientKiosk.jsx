@@ -215,7 +215,9 @@ export default function PatientKiosk({ user }) {
       fileList.forEach(item => { if (item.file) fd.append('documents', item.file); });
       const res = await fetch(`${API_BASE}/api/intake/submit`, { method: 'POST', body: fd });
       const ct = res.headers.get('content-type') || '';
-      if (!ct.includes('application/json')) throw new Error('Backend is waking up. Please retry in 10s.');
+      if (!ct.includes('application/json')) {
+        throw new Error(`Server returned ${res.status} (${ct || 'non-JSON'}). Render may be restarting after deploy — please wait 20–30s and click Submit again.`);
+      }
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || data.error || 'Submission failed.');
       setCompletedSession({ tokenNumber: data.tokenNumber || 'V-1001', qrCodeBase64: data.qrCodeBase64 || '', triage: data.triage || { risk_level: 'SAFE', risk_score: 10 } });
