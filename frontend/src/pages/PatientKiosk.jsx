@@ -261,10 +261,54 @@ export default function PatientKiosk({ user }) {
   );
 
   if (completedSession) {
-    const risk = completedSession.triage?.risk_level || 'SAFE';
+    const risk = (completedSession.triage?.risk_level || 'SAFE').toUpperCase();
+    const redFlags = completedSession.triage?.red_flags || [];
+    const isRedAlert = risk === 'SEVERE' || risk === 'RED' || redFlags.length > 0 || completedSession.triage?.overall_condition_color === 'RED';
     const riskColor = risk === 'SEVERE' ? 'bg-rose-100 text-rose-800 border-rose-300' : risk === 'MODERATE' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
     return (
-      <div style={{maxWidth:480,margin:"24px auto"}}>
+      <div style={{maxWidth:520,margin:"24px auto"}}>
+        {/* ── RED ALERT PRIORITY BANNER AT TOP AFTER DIAGNOSIS ── */}
+        {isRedAlert && (
+          <div
+            className="no-print"
+            style={{
+              marginBottom: 14,
+              padding: '16px 18px',
+              borderRadius: 20,
+              background: 'rgba(255, 77, 77, 0.14)',
+              border: '2px solid var(--triage-red)',
+              boxShadow: '0 0 28px rgba(255, 77, 77, 0.2)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{
+                  width: 10, height: 10, borderRadius: '50%',
+                  background: 'var(--triage-red)', display: 'inline-block',
+                  animation: 'pulse-soft 1.1s ease-in-out infinite',
+                }} />
+                <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--triage-red)' }}>
+                  🚨 Red Alert — Immediate Priority
+                </span>
+              </div>
+              {completedSession.triage?.risk_score !== undefined && (
+                <span className="badge badge-red" style={{ fontSize: 10 }}>
+                  Score {completedSession.triage.risk_score}/100
+                </span>
+              )}
+            </div>
+            <p style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.5 }}>
+              High-risk symptoms detected. Please show this token to the OPD desk immediately for <strong>priority doctor consultation</strong>.
+            </p>
+            {redFlags.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                {redFlags.map((rf, idx) => (
+                  <span key={idx} className="badge badge-red" style={{ fontSize: 10 }}>{rf}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div ref={slipRef} id="printable-slip" className="rounded-3xl p-6 sm:p-8 border-2 border-vaidy shadow-2xl text-primary">
           <div className="flex items-center justify-between pb-4 border-b-2 border-dashed border-vaidy">
             <div><h2 className="text-xl font-black serif-heading text-primary">VAIDYcare-AI</h2><p className="text-[10px] font-bold text-muted uppercase tracking-widest">Official OPD Appointment Slip</p></div>

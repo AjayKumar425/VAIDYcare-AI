@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { API_BASE } from '../utils/api';
 import PrescriptionScanner from '../components/PrescriptionScanner';
@@ -596,6 +596,31 @@ export default function DoctorPortal({ doctor }) {
   const [ehrError, setEhrError] = useState('');
   const [expandedEhr, setExpandedEhr] = useState(null);
 
+  // ── Red Alert Priority Queue (auto-loaded at top of Doctor Dashboard) ────
+  const [redAlertQueue, setRedAlertQueue] = useState([]);
+  const fetchRedAlertQueue = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/doctor/encounters`);
+      const json = await res.json();
+      if (json.success && Array.isArray(json.encounters)) {
+        const critical = json.encounters.filter(e => {
+          const r = (e.triage_summary?.risk_level || '').toUpperCase();
+          const hasFlags = (e.triage_summary?.red_flags || []).length > 0;
+          return (r === 'SEVERE' || r === 'RED' || hasFlags) && e.status !== 'COMPLETED';
+        });
+        setRedAlertQueue(critical);
+      }
+    } catch {
+      // Silently ignore background refresh failure
+    }
+  };
+
+  useEffect(() => {
+    fetchRedAlertQueue();
+    const interval = setInterval(fetchRedAlertQueue, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
   const printReport = () => {
     const el = reportRef.current;
     if (!el) return;
@@ -846,9 +871,83 @@ export default function DoctorPortal({ doctor }) {
   };
 
   const riskColor = triage.risk_level === 'SEVERE' ? 'bg-rose-100 text-rose-800 border-rose-300' : triage.risk_level === 'MODERATE' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  const isPatientRedAlert =
+    (triage.risk_level || '').toUpperCase() === 'SEVERE' ||
+    (triage.risk_level || '').toUpperCase() === 'RED' ||
+    (triage.overall_condition_color || '').toUpperCase() === 'RED' ||
+    (triage.red_flags || []).length > 0;
 
   return (
     <div className="space-y-5">
+
+      {/* ── TOP RED ALERT PRIORITY QUEUE (DOCTOR DASHBOARD) ────────────── */}
+      {redAlertQueue.length > 0 && (
+        <div
+          style={{
+            borderRadius: 22,
+            padding: '16px 20px',
+            background: 'rgba(255, 77, 77, 0.12)',
+            border: '2px solid var(--triage-red)',
+            boxShadow: '0 0 32px rgba(255, 77, 77, 0.16)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{
+                width: 10, height: 10, borderRadius: '50%',
+                background: 'var(--triage-red)', display: 'inline-block',
+                animation: 'pulse-soft 1.1s ease-in-out infinite',
+              }} />
+              <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--triage-red)' }}>
+                🚨 Red Alert Priority Queue ({redAlertQueue.length} Critical {redAlertQueue.length === 1 ? 'Patient' : 'Patients'})
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={fetchRedAlertQueue}
+              className="btn btn-ghost"
+              style={{ padding: '4px 10px', fontSize: 11, borderColor: 'rgba(255,77,77,0.35)', color: 'var(--triage-red)' }}
+            >
+              ↻ Refresh Queue
+            </button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 }}>
+            {redAlertQueue.slice(0, 4).map((q) => (
+              <div
+                key={q.token_number}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
+                  padding: '10px 14px', borderRadius: 14,
+                  background: 'var(--surface-1)', border: '1px solid rgba(255, 77, 77, 0.35)',
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 12, color: 'var(--triage-red)' }}>{q.token_number}</span>
+                    <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>{q.patient?.full_name || 'Patient'}</span>
+                    <span className="badge badge-red" style={{ fontSize: 9, padding: '1px 7px' }}>
+                      Score {q.triage_summary?.risk_score ?? '—'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {q.chief_complaint}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setTokenInput(q.token_number); fetchEncounter(q.token_number); }}
+                  style={{
+                    padding: '7px 12px', borderRadius: 9999, border: 'none', cursor: 'pointer',
+                    background: 'var(--triage-red)', color: '#fff', fontSize: 11, fontWeight: 800, flexShrink: 0,
+                  }}
+                >
+                  Attend →
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── SEARCH HEADER ─────────────────────────────────────────────── */}
       <div className="rounded-3xl border border-vaidy/80 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -945,6 +1044,45 @@ export default function DoctorPortal({ doctor }) {
             {/* ── TAB: CLINICAL SUMMARY ─────────────────────────────────────── */}
             {activeTab === 'summary' && (
             <div className="space-y-4">
+              {/* ── RED ALERT SECTION AT TOP OF DIAGNOSIS SUMMARY ── */}
+              {isPatientRedAlert && (
+                <div
+                  style={{
+                    borderRadius: 20,
+                    padding: '16px 20px',
+                    background: 'rgba(255, 77, 77, 0.14)',
+                    border: '2px solid var(--triage-red)',
+                    boxShadow: '0 0 24px rgba(255, 77, 77, 0.18)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{
+                        width: 10, height: 10, borderRadius: '50%',
+                        background: 'var(--triage-red)', display: 'inline-block',
+                        animation: 'pulse-soft 1.1s ease-in-out infinite',
+                      }} />
+                      <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--triage-red)' }}>
+                        🚨 Red Alert — High Priority Patient
+                      </span>
+                    </div>
+                    <span className="badge badge-red" style={{ fontSize: 10 }}>
+                      Risk Score: {triage.risk_score ?? '—'} / 100
+                    </span>
+                  </div>
+                  <p style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.5 }}>
+                    Immediate clinical attention recommended based on AI diagnosis &amp; symptom triage.
+                  </p>
+                  {(triage.red_flags || []).length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                      {triage.red_flags.map((rf, idx) => (
+                        <span key={idx} className="badge badge-red" style={{ fontSize: 10 }}>{rf}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Triage banner */}
               <div className="rounded-3xl border border-vaidy/80 p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
