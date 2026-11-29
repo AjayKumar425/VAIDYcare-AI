@@ -65,9 +65,33 @@ export default function AuthPage({ onLoginSuccess, theme = 'dark', onToggleTheme
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [backendStatus, setBackendStatus] = useState('checking'); // 'checking' | 'online' | 'waking'
 
   useEffect(() => {
-    fetch(`${API_BASE}/health`).catch(() => {});
+    let cancelled = false;
+    const wakeBackend = async (attempt = 1) => {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 25000);
+        const res = await fetch(`${API_BASE}/health`, { signal: controller.signal });
+        clearTimeout(timer);
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          if (!cancelled) setBackendStatus('online');
+          return;
+        }
+      } catch {
+        // Ignore timeout/network while Render cold-starts
+      }
+      if (!cancelled) {
+        setBackendStatus('waking');
+        if (attempt < 4) {
+          setTimeout(() => wakeBackend(attempt + 1), 4000);
+        }
+      }
+    };
+    wakeBackend();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -122,7 +146,7 @@ export default function AuthPage({ onLoginSuccess, theme = 'dark', onToggleTheme
 
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
-        throw new Error('Backend server is waking up. Please wait 10 seconds and try again.');
+        throw new Error(`Server returned ${res.status} (${contentType || 'non-JSON'}). Render may still be cold-starting — please retry in 15–30s.`);
       }
 
       const data = await res.json();
@@ -189,8 +213,12 @@ export default function AuthPage({ onLoginSuccess, theme = 'dark', onToggleTheme
                   VAIDY<span style={{ color: 'var(--accent)' }}>care</span>-AI
                 </span>
                 <span className="badge badge-accent desktop-only" style={{ fontSize: 9, padding: '2px 8px' }}>
-                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block' }} />
-                  LIVE TRIAGE AI
+                  <span style={{
+                    width: 5, height: 5, borderRadius: '50%',
+                    background: backendStatus === 'online' ? 'var(--triage-green)' : 'var(--triage-amber)',
+                    display: 'inline-block',
+                  }} />
+                  {backendStatus === 'online' ? 'GATEWAY ONLINE' : backendStatus === 'waking' ? 'WAKING SERVER...' : 'CONNECTING...'}
                 </span>
               </div>
             </div>

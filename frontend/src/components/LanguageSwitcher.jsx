@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function LanguageSwitcher({ position = 'top-right', variant = 'default' }) {
