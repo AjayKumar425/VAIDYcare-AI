@@ -951,9 +951,21 @@ export default function DoctorPortal({ doctor }) {
 
       {/* ── SEARCH HEADER ─────────────────────────────────────────────── */}
       <div className="rounded-3xl border border-vaidy/80 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-[11px] font-extrabold text-accent tracking-widest uppercase">OPD Physician Desk</span>
-          <h2 className="text-2xl font-black serif-heading text-primary tracking-tight">Clinical Diagnostic Console</h2>
+        <div className="flex items-center gap-3">
+          {data && (
+            <button
+              type="button"
+              onClick={() => { setData(null); setTokenInput(''); setError(''); }}
+              className="btn btn-ghost"
+              style={{ padding: '8px 14px', fontSize: 13 }}
+            >
+              &larr; Back
+            </button>
+          )}
+          <div>
+            <span className="text-[11px] font-extrabold text-accent tracking-widest uppercase">OPD Physician Desk</span>
+            <h2 className="text-2xl font-black serif-heading text-primary tracking-tight">Clinical Diagnostic Console</h2>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button onClick={() => setScannerOpen(!scannerOpen)} className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all flex items-center gap-2 shadow-sm ${scannerOpen ? 'bg-rose-600 text-white' : ' text-secondary border border-vaidy'}`}>

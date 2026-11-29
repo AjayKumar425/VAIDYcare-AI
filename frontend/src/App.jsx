@@ -2,13 +2,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import PatientKiosk from './pages/PatientKiosk';
 import DoctorPortal from './pages/DoctorPortal';
 import AuthPage from './pages/AuthPage';
+import AccountView from './components/AccountView';
 import { useLanguage } from './context/LanguageContext';
-import { Contrast, LogOut, Globe, Activity, ArrowUp, ShieldCheck, Stethoscope, UserCheck, Sun, Moon } from 'lucide-react';
+import { Contrast, LogOut, Globe, Activity, ArrowUp, ShieldCheck, Stethoscope, UserCheck, Sun, Moon, User } from 'lucide-react';
 import { animateSplitText } from './utils/animations';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [highContrast, setHighContrast] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
+  const [userPhoto, setUserPhoto] = useState('');
   const [theme, setTheme] = useState(() => localStorage.getItem('vaidy_theme') || 'dark');
   const { lang, setLang, t, LANGUAGES } = useLanguage();
   const brandTitleRef = useRef(null);
@@ -34,16 +37,27 @@ export default function App() {
     const savedUser = localStorage.getItem('medikiosk_user');
     if (savedUser) {
       try {
-        setCurrentUser(JSON.parse(savedUser));
+        const parsed = JSON.parse(savedUser);
+        setCurrentUser(parsed);
+        const key = `vaidy_avatar_${parsed?.email || parsed?.id || 'user'}`;
+        setUserPhoto(localStorage.getItem(key) || '');
       } catch (e) {
         localStorage.removeItem('medikiosk_user');
       }
     }
   }, []);
 
+  useEffect(() => {
+    if (currentUser) {
+      const key = `vaidy_avatar_${currentUser?.email || currentUser?.id || 'user'}`;
+      setUserPhoto(localStorage.getItem(key) || '');
+    }
+  }, [currentUser]);
+
   const handleLogout = () => {
     localStorage.removeItem('medikiosk_token');
     localStorage.removeItem('medikiosk_user');
+    setShowAccount(false);
     setCurrentUser(null);
   };
 
@@ -110,11 +124,37 @@ export default function App() {
 
           {/* Right controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            {/* User info (tablet/desktop) */}
-            <div className="sm-flex" style={{ flexDirection: 'column', alignItems: 'flex-end', marginRight: 4 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{currentUser.name}</span>
-              <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{currentUser.email}</span>
-            </div>
+            {/* Account button with Profile Photo */}
+            <button
+              type="button"
+              onClick={() => setShowAccount(!showAccount)}
+              className="btn btn-ghost"
+              style={{
+                padding: '4px 10px 4px 4px',
+                fontSize: 12,
+                gap: 8,
+                borderColor: showAccount ? 'var(--accent)' : 'var(--border)',
+                background: showAccount ? 'var(--accent-dim)' : undefined,
+              }}
+              title="Open Account Profile & Photo"
+            >
+              <div style={{
+                width: 28, height: 28, borderRadius: '50%', overflow: 'hidden',
+                background: userPhoto ? 'var(--canvas)' : 'var(--accent)',
+                color: 'var(--accent-text)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontWeight: 800, fontSize: 11, flexShrink: 0,
+              }}>
+                {userPhoto ? (
+                  <img src={userPhoto} alt={currentUser.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  (currentUser.name || 'U').slice(0, 2).toUpperCase()
+                )}
+              </div>
+              <span className="sm-flex" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                {currentUser.name?.split(' ')[0] || 'Account'}
+              </span>
+            </button>
 
             {/* Language selector */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -190,17 +230,23 @@ export default function App() {
         </div>
       </header>
 
-      {/* ── MAIN CONTENT ── */}
+      {/* ── MAIN CONTENT (Full Webpage Width) ── */}
       <main style={{
         flex: 1,
-        maxWidth: 1440,
         width: '100%',
         margin: '0 auto',
-        padding: 'clamp(14px, 2.5vw, 28px)',
+        padding: 'clamp(14px, 2vw, 28px)',
         boxSizing: 'border-box',
       }}>
-        {isPatient ? (
-          <PatientKiosk user={currentUser} />
+        {showAccount ? (
+          <AccountView
+            user={currentUser}
+            onBack={() => setShowAccount(false)}
+            onPhotoChange={(p) => setUserPhoto(p)}
+            onLogout={handleLogout}
+          />
+        ) : isPatient ? (
+          <PatientKiosk user={currentUser} onOpenAccount={() => setShowAccount(true)} />
         ) : (
           <DoctorPortal doctor={currentUser} />
         )}
@@ -250,6 +296,14 @@ export default function App() {
             {isPatient ? <UserCheck size={13} /> : <Stethoscope size={13} />}
             {isPatient ? 'Kiosk' : 'Doctor'}
           </span>
+          <button
+            type="button"
+            onClick={() => setShowAccount(!showAccount)}
+            className={`bottom-nav-pill ${showAccount ? 'active' : ''}`}
+            style={{ fontSize: 10.5 }}
+          >
+            <User size={13} /> Account
+          </button>
           <button
             type="button"
             onClick={toggleTheme}

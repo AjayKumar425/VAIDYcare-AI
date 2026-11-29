@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE } from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
 import { animateSplitText, animateStaggerCards, animateTabTransition, animateScaleIn, gsap } from '../utils/animations';
@@ -64,7 +64,7 @@ function speak(text, voiceCode) {
   window.speechSynthesis.speak(u);
 }
 
-export default function PatientKiosk({ user }) {
+export default function PatientKiosk({ user, onOpenAccount }) {
   const { lang, t, currentVoiceCode } = useLanguage();
   const [step, setStep] = useState(0);
   const [careMode, setCareMode] = useState('general');
@@ -226,12 +226,37 @@ export default function PatientKiosk({ user }) {
 
   const stepLabels = ['Details', 'Care Mode', 'Complaint', 'Interview', 'Documents', 'Submit'];
   const StepBar = () => (
-    <div style={{ marginBottom: 28 }}>
+    <div style={{ marginBottom: 24 }}>
+      {/* Top Back + Step indicator row on EVERY page */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 10 }}>
+        <button
+          type="button"
+          onClick={() => {
+            if (step === 0) {
+              if (onOpenAccount) onOpenAccount();
+            } else if (step === 3 && qIndex > 0) {
+              goBack();
+            } else if (step === 4) {
+              setQIndex(flow.length - 1);
+              setStep(3);
+            } else {
+              setStep(step - 1);
+            }
+          }}
+          className="btn btn-ghost"
+          style={{ padding: '7px 14px', fontSize: 13 }}
+        >
+          &larr; {step === 0 ? 'Account' : t('kiosk.back', 'Back')}
+        </button>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '.06em', textTransform: 'uppercase' }}>
+          Step {step + 1} of {stepLabels.length}
+        </span>
+      </div>
       {/* Thin editorial step bar */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+      <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
         {stepLabels.map((_, i) => (
           <div key={i} style={{
-            flex: 1, height: 2, borderRadius: 2,
+            flex: 1, height: 3, borderRadius: 3,
             background: i < step ? 'var(--accent)' : i === step
               ? 'linear-gradient(90deg, var(--accent) 0%, rgba(200,245,100,0.3) 100%)'
               : 'var(--surface-4)',
@@ -240,12 +265,12 @@ export default function PatientKiosk({ user }) {
         ))}
       </div>
       {/* Step labels */}
-      <div style={{ display: 'flex', gap: 4 }}>
+      <div style={{ display: 'flex', gap: 6 }}>
         {stepLabels.map((label, i) => (
           <div key={i} style={{
             flex: 1, textAlign: 'center',
-            fontSize: 9, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase',
-            color: i === step ? 'var(--accent)' : i < step ? 'var(--text-muted)' : 'var(--surface-4)',
+            fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase',
+            color: i === step ? 'var(--accent)' : i < step ? 'var(--text-secondary)' : 'var(--text-muted)',
           }}>{label}</div>
         ))}
       </div>
@@ -289,7 +314,7 @@ export default function PatientKiosk({ user }) {
         ? 'badge-amber'
         : 'badge-green';
     return (
-      <div style={{maxWidth:520,margin:"24px auto"}}>
+      <div style={{width:"100%"}}>
         {/* ── RED ALERT PRIORITY BANNER AT TOP AFTER DIAGNOSIS ── */}
         {isRedAlert && (
           <div
@@ -388,16 +413,17 @@ export default function PatientKiosk({ user }) {
           )}
           <p className="text-[9px] text-center text-muted mt-4">Show this slip at OPD Desk. AI clinical summary synced to doctor screen.</p>
         </div>
-        <div className="flex gap-3 mt-4">
-          <button onClick={() => window.print()} className="flex-1 py-3 rounded-xl bg-clinical-600 text-white text-xs font-bold shadow-md">Print Slip</button>
-          <button onClick={() => window.location.reload()} className="flex-1 py-3 rounded-xl bg-slate-900 text-white text-xs font-bold">New Check-In</button>
+        <div className="flex gap-3 mt-4 no-print">
+          <button type="button" onClick={() => setCompletedSession(null)} className="btn btn-ghost" style={{flex:1}}>&larr; Back</button>
+          <button type="button" onClick={() => window.print()} className="btn btn-surface" style={{flex:1}}>Print Slip</button>
+          <button type="button" onClick={() => window.location.reload()} className="btn btn-primary" style={{flex:1}}>New Check-In</button>
         </div>
       </div>
     );
   }
 
   if (step === 0) return (
-    <div style={{maxWidth:740,margin:"0 auto"}}>
+    <div style={{width:"100%"}}>
       <div ref={cardRef} className="card" style={{padding:"clamp(20px, 4vw, 36px)"}}>
         <StepBar />
         <div className="flex items-center justify-between mb-6">
@@ -441,7 +467,7 @@ export default function PatientKiosk({ user }) {
   );
 
   if (step === 1) return (
-    <div style={{maxWidth:740,margin:"0 auto"}}>
+    <div style={{width:"100%"}}>
       <div ref={cardRef} className="card" style={{padding:"clamp(20px, 4vw, 36px)"}}>
         <StepBar />
         <span className="text-label" style={{color:"var(--accent)"}}>{t('kiosk.step2', 'Step 2 of 6')}</span>
@@ -579,7 +605,7 @@ export default function PatientKiosk({ user }) {
   );
 
   if (step === 2) return (
-    <div style={{maxWidth:640,margin:"0 auto"}}>
+    <div style={{width:"100%"}}>
       <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
         <StepBar />
         <span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step3', 'Step 3 of 6')}</span>
@@ -725,7 +751,7 @@ export default function PatientKiosk({ user }) {
   if (step === 3 && currentQ) {
     const questionText = t(currentQ.key, currentQ.text);
     return (
-      <div style={{maxWidth:740,margin:"0 auto"}}>
+      <div style={{width:"100%"}}>
         <div ref={cardRef} className="card" style={{padding:"clamp(20px, 4vw, 36px)"}}>
           <StepBar />
           <div className="mb-5">
@@ -749,8 +775,8 @@ export default function PatientKiosk({ user }) {
           >
             <div className="flex items-start gap-3">
               <div className="flex-1">
-                <span className="text-label" style={{color:'var(--accent)'}}>{currentQ.section}</span>
-                <h3 ref={headingRef} style={{fontFamily:'var(--font-serif)',fontSize:'clamp(1.35rem, 2.5vw, 1.75rem)',color:'var(--text-primary)',marginTop:6,lineHeight:1.25}}>{questionText}</h3>
+                <span className="text-label" style={{color:'var(--accent)',fontSize:13}}>{currentQ.section}</span>
+                <h3 ref={headingRef} style={{fontFamily:'var(--font-serif)',fontSize:'clamp(1.65rem, 3vw, 2.25rem)',color:'var(--text-primary)',marginTop:8,lineHeight:1.25}}>{questionText}</h3>
               </div>
               <button
                 type="button"
@@ -772,8 +798,8 @@ export default function PatientKiosk({ user }) {
                   onClick={() => answerQuestion(opt)}
                   className="motion-card"
                   style={{
-                    padding:'13px 16px',
-                    fontSize:13.5,
+                    padding:'16px 20px',
+                    fontSize:15.5,
                     fontWeight:600,
                     borderRadius:14,
                     border:'1px solid var(--border)',
@@ -865,7 +891,7 @@ export default function PatientKiosk({ user }) {
   }
 
   if (step === 4) return (
-    <div style={{maxWidth:640,margin:"0 auto"}}>
+    <div style={{width:"100%"}}>
       <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
         <StepBar />
         <span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step5', 'Step 5 of 6')}</span>
@@ -925,7 +951,7 @@ export default function PatientKiosk({ user }) {
     const nonImageFiles = fileList.filter(f => !(/\.(jpe?g|png|webp|gif)$/i.test(f.name) || (f.file && f.file.type?.startsWith('image/'))));
 
     return (
-      <div style={{maxWidth:640,margin:"0 auto"}}>
+      <div style={{width:"100%"}}>
         <div ref={cardRef} className="rounded-3xl p-6 sm:p-8">
           <StepBar />
 
