@@ -241,6 +241,11 @@ code, pre {
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
+@media (max-width: 640px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+
 /* Animations */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(16px); }
@@ -370,5 +375,174 @@ code, pre {
 /* ── Print styles ── */
 @media print {
   body { background: #fff; color: #000; }
-  .vaidy-nav, .no-print { display: none !important; }
+  .vaidy-nav, .vaidy-bottom-nav, .no-print { display: none !important; }
+}
+
+/* ═══════════════════════════════════════════
+   MOTION UI & INTERACTIVE ANIMATIONS
+   ═══════════════════════════════════════════ */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes pulseRing {
+  0%   { transform: scale(0.95); opacity: 0.7; }
+  70%  { transform: scale(1.25); opacity: 0; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@keyframes waveBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50%      { transform: scaleY(1); }
+}
+@keyframes ecgDash {
+  0%   { stroke-dashoffset: 320; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.animate-float { animation: floatSlow 5.5s ease-in-out infinite; }
+.ecg-line {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: ecgDash 2.8s linear infinite;
+}
+.voice-wave-bar {
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  border-radius: 99px;
+  background: var(--accent);
+  animation: waveBar 0.75s ease-in-out infinite;
+}
+
+.motion-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+.motion-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45), 0 0 24px rgba(200,245,100,0.08);
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE SHELL & TOP / BOTTOM NAVBARS
+   ═══════════════════════════════════════════ */
+.sm-flex { display: none; }
+.desktop-only { display: none; }
+.mobile-only { display: flex; }
+
+@media (min-width: 640px) {
+  .sm-flex { display: flex; }
+}
+@media (min-width: 900px) {
+  .desktop-only { display: flex; }
+  .mobile-only { display: none !important; }
+}
+
+/* Bottom Navigation Bar (Desktop Dock + Mobile App Bar) */
+.vaidy-bottom-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 90;
+  background: rgba(13, 13, 15, 0.92);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-top: 1px solid var(--hairline);
+}
+
+.bottom-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.bottom-nav-pill:hover {
+  color: var(--text-primary);
+  background: var(--surface-3);
+}
+.bottom-nav-pill.active {
+  color: var(--text-inverse);
+  background: var(--accent);
+  font-weight: 700;
+}
+
+/* ═══════════════════════════════════════════
+   FULL-BLEED AUTH EDITORIAL LAYOUT
+   ═══════════════════════════════════════════ */
+.auth-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  position: relative;
+  overflow-x: hidden;
+}
+
+.auth-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  min-height: calc(100svh - 116px);
+}
+
+@media (min-width: 1024px) {
+  .auth-split {
+    grid-template-columns: 1.25fr 0.95fr;
+  }
+}
+
+.auth-hero-pane {
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--hairline);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .auth-hero-pane {
+    padding: 44px 52px;
+    border-bottom: none;
+    border-right: 1px solid var(--hairline);
+  }
+}
+
+.auth-form-pane {
+  padding: 28px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at 80% 10%, rgba(200,245,100,0.04) 0%, transparent 55%), var(--surface-1);
+}
+
+@media (min-width: 1024px) {
+  .auth-form-pane {
+    padding: 44px 48px;
+  }
+}
+
+.auth-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .auth-feature-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }

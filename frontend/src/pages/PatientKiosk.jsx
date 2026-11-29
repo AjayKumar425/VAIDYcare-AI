@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE } from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
 import { animateSplitText, animateStaggerCards, animateTabTransition, animateScaleIn, gsap } from '../utils/animations';
@@ -301,8 +301,8 @@ export default function PatientKiosk({ user }) {
   }
 
   if (step === 0) return (
-    <div style={{maxWidth:640,margin:"0 auto"}}>
-      <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
+    <div style={{maxWidth:740,margin:"0 auto"}}>
+      <div ref={cardRef} className="card" style={{padding:"clamp(20px, 4vw, 36px)"}}>
         <StepBar />
         <div className="flex items-center justify-between mb-6">
           <div><span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step1', 'Step 1 of 6')}</span><h1 ref={headingRef} className="text-2xl font-black serif-heading text-primary mt-0.5">{t('kiosk.patientDetails', 'Patient Details')}</h1></div>
@@ -345,26 +345,76 @@ export default function PatientKiosk({ user }) {
   );
 
   if (step === 1) return (
-    <div style={{maxWidth:640,margin:"0 auto"}}>
-      <div ref={cardRef} className="rounded-3xl p-6 sm:p-10">
+    <div style={{maxWidth:740,margin:"0 auto"}}>
+      <div ref={cardRef} className="card" style={{padding:"clamp(20px, 4vw, 36px)"}}>
         <StepBar />
-        <span className="text-xs font-bold text-accent uppercase tracking-wider">{t('kiosk.step2', 'Step 2 of 6')}</span>
-        <h2 ref={headingRef} className="text-2xl font-black serif-heading text-primary mt-0.5 mb-6">{t('kiosk.selectCareMode', 'Select Care Mode')}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {[{value:'general',icon:'H',title:t('kiosk.generalOpd', 'General / Allopathy OPD'),desc:t('kiosk.generalDesc', 'Standard SOCRATES clinical history - 19 questions covering all medical systems')},
-            {value:'ayush',icon:'Y',title:t('kiosk.ayushOpd', 'AYUSH / Ayurveda OPD'),desc:t('kiosk.ayushDesc', 'Full Dashavidha Pariksha (all 10 Ayurvedic parameters) + standard history - 31 questions')}
-          ].map(opt => (
-            <button key={opt.value} onClick={() => setCareMode(opt.value)} className={`care-mode-opt p-6 rounded-2xl border-2 text-left transition-all ${careMode === opt.value ? (opt.value === 'ayush' ? 'border-emerald-500 bg-emerald-50' : 'border-clinical-500 bg-clinical-50') : 'border-vaidy hover:border-vaidy bg-white'}`}>
-              <div className="text-2xl font-black mb-3">{opt.icon}</div>
-              <div className={`font-black text-base ${careMode === opt.value ? (opt.value === 'ayush' ? 'text-emerald-700' : 'text-accent') : 'text-primary'}`}>{opt.title}</div>
-              <div className="text-xs text-muted mt-1 font-medium leading-relaxed">{opt.desc}</div>
-              {careMode === opt.value && <div className={`mt-3 text-[10px] font-black px-2 py-0.5 rounded-full inline-block ${opt.value === 'ayush' ? 'bg-emerald-600 text-white' : 'bg-clinical-600 text-white'}`}>Selected</div>}
-            </button>
-          ))}
+        <span className="text-label" style={{color:"var(--accent)"}}>{t('kiosk.step2', 'Step 2 of 6')}</span>
+        <h2 ref={headingRef} style={{fontFamily:"var(--font-serif)",fontSize:"clamp(1.6rem,3vw,2.2rem)",color:"var(--text-primary)",marginTop:4,marginBottom:22}}>{t('kiosk.selectCareMode', 'Select Care Mode')}</h2>
+        <div className="grid-2" style={{gap:16}}>
+          {[
+            {
+              value: 'general',
+              image: '/images/care-allopathy.jpg',
+              tag: 'Modern Clinical',
+              title: t('kiosk.generalOpd', 'General / Allopathy OPD'),
+              desc: t('kiosk.generalDesc', 'Standard SOCRATES clinical history - 19 questions covering all medical systems'),
+            },
+            {
+              value: 'ayush',
+              image: '/images/care-ayush.jpg',
+              tag: 'Holistic Integrative',
+              title: t('kiosk.ayushOpd', 'AYUSH / Ayurveda OPD'),
+              desc: t('kiosk.ayushDesc', 'Full Dashavidha Pariksha (all 10 Ayurvedic parameters) + standard history - 31 questions'),
+            },
+          ].map(opt => {
+            const active = careMode === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setCareMode(opt.value)}
+                className="care-mode-opt motion-card"
+                style={{
+                  textAlign: 'left',
+                  padding: 16,
+                  borderRadius: 20,
+                  cursor: 'pointer',
+                  background: active ? 'var(--surface-3)' : 'var(--surface-2)',
+                  border: `1.5px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+                  boxShadow: active ? '0 0 28px rgba(200,245,100,0.12)' : 'none',
+                }}
+              >
+                <div style={{
+                  borderRadius: 12, overflow: 'hidden', marginBottom: 14,
+                  aspectRatio: '16 / 9', background: 'var(--canvas)',
+                  border: '1px solid var(--hairline)', position: 'relative',
+                }}>
+                  <img src={opt.image} alt={opt.title} style={{width:'100%',height:'100%',objectFit:'cover',opacity: active ? 1 : 0.78, transition:'opacity 0.25s'}} />
+                  <span style={{
+                    position:'absolute', top:8, left:8, fontSize:9.5, fontWeight:700,
+                    padding:'3px 9px', borderRadius:9999,
+                    background:'rgba(13,13,15,0.8)', backdropFilter:'blur(6px)',
+                    color: active ? 'var(--accent)' : 'var(--text-secondary)',
+                    border: `1px solid ${active ? 'var(--accent-border)' : 'var(--border)'}`,
+                    textTransform:'uppercase', letterSpacing:'.06em',
+                  }}>
+                    {opt.tag}
+                  </span>
+                </div>
+                <div style={{fontFamily:'var(--font-serif)',fontSize:'1.25rem',color: active ? 'var(--accent)' : 'var(--text-primary)',marginBottom:4}}>{opt.title}</div>
+                <div style={{fontSize:12,color:'var(--text-secondary)',lineHeight:1.55}}>{opt.desc}</div>
+                {active && (
+                  <div className="badge badge-accent" style={{marginTop:12,fontSize:9.5}}>
+                    ✓ Selected Mode
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
-        <div className="flex gap-3 mt-6">
-          <button onClick={() => setStep(0)} className="flex-1 py-3 rounded-xl border border-vaidy text-secondary text-xs font-bold">{t('kiosk.back', 'Back')}</button>
-          <button onClick={() => setStep(2)} className="flex-2 flex-grow-[2] py-3 rounded-2xl btn-primary-inline font-black text-sm shadow-lg">{t('kiosk.continue','Continue')} &rarr;</button>
+        <div style={{display:'flex',gap:12,marginTop:24}}>
+          <button type="button" onClick={() => setStep(0)} className="btn btn-ghost" style={{flex:1}}>{t('kiosk.back', 'Back')}</button>
+          <button type="button" onClick={() => setStep(2)} className="btn btn-primary" style={{flex:2}}>{t('kiosk.continue','Continue')} &rarr;</button>
         </div>
       </div>
     </div>
@@ -380,7 +430,27 @@ export default function PatientKiosk({ user }) {
         <div className="mb-4">
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-xs font-bold text-secondary">{t('kiosk.describeComplaint','Describe your main complaint')}</label>
-            <button onClick={() => startVoice(txt => setFormData(p => ({...p, chiefComplaint: p.chiefComplaint ? p.chiefComplaint + ' ' + txt : txt})))} className={`text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 transition-all ${isListening ? 'bg-rose-500 text-white animate-pulse' : 'bg-clinical-50 text-accent border border-clinical-200'}`}>{isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.voiceInput', 'Voice Input')}</button>
+            <button
+              type="button"
+              onClick={() => startVoice(txt => setFormData(p => ({...p, chiefComplaint: p.chiefComplaint ? p.chiefComplaint + ' ' + txt : txt})))}
+              className="btn"
+              style={{
+                padding: '6px 14px',
+                fontSize: 11,
+                background: isListening ? 'rgba(255,77,77,0.16)' : 'var(--accent-dim)',
+                color: isListening ? 'var(--triage-red)' : 'var(--accent)',
+                border: `1px solid ${isListening ? 'rgba(255,77,77,0.4)' : 'var(--accent-border)'}`,
+              }}
+            >
+              {isListening && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, marginRight: 4 }}>
+                  <span className="voice-wave-bar" style={{ animationDelay: '0s', background: 'var(--triage-red)' }} />
+                  <span className="voice-wave-bar" style={{ animationDelay: '0.15s', background: 'var(--triage-red)' }} />
+                  <span className="voice-wave-bar" style={{ animationDelay: '0.3s', background: 'var(--triage-red)' }} />
+                </span>
+              )}
+              {isListening ? t('kiosk.listening', 'Listening...') : t('kiosk.voiceInput', '🎙 Voice Input')}
+            </button>
           </div>
           <textarea
             required rows={3}

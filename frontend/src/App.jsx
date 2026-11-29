@@ -3,8 +3,8 @@ import PatientKiosk from './pages/PatientKiosk';
 import DoctorPortal from './pages/DoctorPortal';
 import AuthPage from './pages/AuthPage';
 import { useLanguage } from './context/LanguageContext';
-import { Contrast, LogOut, Globe } from 'lucide-react';
-import { animateSplitText, gsap } from './utils/animations';
+import { Contrast, LogOut, Globe, Activity, ArrowUp, ShieldCheck, Stethoscope, UserCheck } from 'lucide-react';
+import { animateSplitText } from './utils/animations';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -39,34 +39,38 @@ export default function App() {
     return <AuthPage onLoginSuccess={(user) => setCurrentUser(user)} />;
   }
 
+  const isPatient = currentUser.role === 'PATIENT';
+
   return (
     <div
       className={highContrast ? 'accessibility-mode' : ''}
       style={{
-        minHeight: '100vh',
+        minHeight: '100svh',
         display: 'flex',
         flexDirection: 'column',
         background: 'var(--canvas)',
         color: 'var(--text-primary)',
       }}
     >
-      {/* ── Top Navbar ── */}
+      {/* ── TOP NAVBAR ── */}
       <header className="vaidy-nav">
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-          
+        <div style={{
+          maxWidth: 1440, margin: '0 auto', padding: '0 16px',
+          height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+        }}>
           {/* Logo + Brand */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
             <div style={{
-              width: 40, height: 40, borderRadius: 12,
+              width: 36, height: 36, borderRadius: 10,
               background: 'var(--accent)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'var(--font-serif)', fontWeight: 900, fontSize: 18,
+              fontFamily: 'var(--font-serif)', fontWeight: 900, fontSize: 17,
               color: '#0d0d0f', letterSpacing: '-0.03em', flexShrink: 0,
-              boxShadow: '0 0 20px rgba(200,245,100,0.25)'
+              boxShadow: '0 0 18px rgba(200,245,100,0.25)',
             }}>
               V+
             </div>
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span
                   ref={brandTitleRef}
@@ -75,63 +79,66 @@ export default function App() {
                     fontSize: '1.15rem',
                     fontWeight: 700,
                     color: 'var(--text-primary)',
-                    letterSpacing: '-0.03em',
+                    letterSpacing: '-0.02em',
                     lineHeight: 1.1,
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   VAIDY<span style={{ color: 'var(--accent)' }}>care</span>-AI
                 </span>
-                <span className="badge badge-accent" style={{ fontSize: 9, padding: '2px 8px' }}>
-                  {currentUser.role === 'PATIENT' ? t('auth.patientKiosk') : t('auth.doctorDesk')}
+                <span className="badge badge-accent desktop-only" style={{ fontSize: 9, padding: '2px 8px' }}>
+                  {isPatient ? t('auth.patientKiosk') : t('auth.doctorDesk')}
                 </span>
               </div>
-              <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1, fontWeight: 500 }}>
+              <p className="desktop-only" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1, fontWeight: 500 }}>
                 {t('app.subtitle')}
               </p>
             </div>
           </div>
 
           {/* Right controls */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {/* User info */}
-            <div style={{ display: 'none', flexDirection: 'column', alignItems: 'flex-end', marginRight: 4 }} className="sm-flex">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            {/* User info (tablet/desktop) */}
+            <div className="sm-flex" style={{ flexDirection: 'column', alignItems: 'flex-end', marginRight: 4 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{currentUser.name}</span>
-              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{currentUser.email}</span>
+              <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{currentUser.email}</span>
             </div>
 
             {/* Language selector */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <Globe size={12} style={{ color: 'var(--text-muted)' }} />
+              <Globe size={13} className="desktop-only" style={{ color: 'var(--text-muted)' }} />
               <select
                 value={lang}
                 onChange={(e) => setLang(e.target.value)}
+                aria-label="Select Language"
                 style={{
                   background: 'var(--surface-3)',
                   border: '1px solid var(--border)',
-                  color: 'var(--text-secondary)',
+                  color: 'var(--text-primary)',
                   fontSize: 11,
                   fontWeight: 600,
-                  borderRadius: 8,
-                  padding: '4px 8px',
+                  borderRadius: 9999,
+                  padding: '5px 10px',
                   outline: 'none',
                   cursor: 'pointer',
+                  maxWidth: 130,
                 }}
               >
                 {LANGUAGES.map(l => (
-                  <option key={l.code} value={l.code} style={{ background: 'var(--surface-3)' }}>
+                  <option key={l.code} value={l.code} style={{ background: '#18181d', color: '#f0ede8' }}>
                     {l.native} ({l.code.toUpperCase()})
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* High-contrast toggle */}
+            {/* High-contrast toggle (desktop/tablet) */}
             <button
               type="button"
               onClick={() => setHighContrast(!highContrast)}
-              className={`btn btn-ghost`}
+              className="btn btn-ghost desktop-only"
               style={{
-                padding: '6px 10px',
+                padding: '6px 11px',
                 fontSize: 11,
                 gap: 4,
                 background: highContrast ? 'var(--accent)' : undefined,
@@ -152,35 +159,100 @@ export default function App() {
               style={{ padding: '6px 12px', fontSize: 11, gap: 4 }}
             >
               <LogOut size={12} />
-              {t('app.signOut', 'Sign Out')}
+              <span className="desktop-only">{t('app.signOut', 'Sign Out')}</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* ── Main Content ── */}
-      <main style={{ flex: 1, maxWidth: 1280, width: '100%', margin: '0 auto', padding: '24px 24px' }}>
-        {currentUser.role === 'PATIENT' ? (
+      {/* ── MAIN CONTENT ── */}
+      <main style={{
+        flex: 1,
+        maxWidth: 1440,
+        width: '100%',
+        margin: '0 auto',
+        padding: 'clamp(14px, 2.5vw, 28px)',
+        boxSizing: 'border-box',
+      }}>
+        {isPatient ? (
           <PatientKiosk user={currentUser} />
         ) : (
           <DoctorPortal doctor={currentUser} />
         )}
       </main>
 
-      {/* ── Footer ── */}
-      <footer style={{
-        borderTop: '1px solid var(--hairline)',
-        padding: '12px 24px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-      }}>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-          © 2025 VAIDYcare-AI · AI-Powered Clinical Triage · For demonstration purposes only
-        </span>
-        <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--border)' }} />
-        <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600 }}>v2.0</span>
+      {/* ── BOTTOM NAVBAR (Desktop Editorial Dock + Mobile App Bar) ── */}
+      <footer className="vaidy-bottom-nav">
+        {/* Desktop Bottom Dock */}
+        <div className="desktop-only" style={{
+          maxWidth: 1440, margin: '0 auto', padding: '10px 24px',
+          alignItems: 'center', justifyContent: 'space-between', gap: 16,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--text-muted)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent)', fontWeight: 600 }}>
+              <Activity size={13} />
+              AI Triage Engine Ready
+            </span>
+            <span>·</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <ShieldCheck size={12} /> Encrypted Clinical Session
+            </span>
+            <span>·</span>
+            <span>VAIDYcare-AI v2.0</span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span className="bottom-nav-pill active">
+              {isPatient ? <UserCheck size={12} /> : <Stethoscope size={12} />}
+              {isPatient ? 'Patient Kiosk' : 'Doctor Desk'}
+            </span>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="bottom-nav-pill"
+            >
+              <ArrowUp size={12} /> Top
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <div className="mobile-only" style={{
+          width: '100%', padding: '8px 10px',
+          alignItems: 'center', justifyContent: 'space-around', gap: 4,
+        }}>
+          <span className="bottom-nav-pill active" style={{ fontSize: 10.5 }}>
+            {isPatient ? <UserCheck size={13} /> : <Stethoscope size={13} />}
+            {isPatient ? 'Kiosk' : 'Doctor'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setHighContrast(!highContrast)}
+            className="bottom-nav-pill"
+            style={{
+              fontSize: 10.5,
+              color: highContrast ? 'var(--accent)' : undefined,
+            }}
+          >
+            <Contrast size={13} /> {highContrast ? 'Standard' : 'Contrast'}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="bottom-nav-pill"
+            style={{ fontSize: 10.5 }}
+          >
+            <ArrowUp size={13} /> Top
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="bottom-nav-pill"
+            style={{ fontSize: 10.5, color: 'var(--triage-red)' }}
+          >
+            <LogOut size={13} /> Exit
+          </button>
+        </div>
       </footer>
     </div>
   );

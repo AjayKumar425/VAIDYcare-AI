@@ -8,7 +8,7 @@ export default function LanguageSwitcher({ position = 'top-right', variant = 'de
     'top-right': 'fixed top-4 right-4 z-50',
     'top-left': 'fixed top-4 left-4 z-50',
     'inline': 'relative inline-block',
-  }[position] || 'fixed top-4 right-4 z-50';
+  }[position] || 'relative inline-block';
 
   return (
     <div className={positionClass}>
@@ -16,15 +16,22 @@ export default function LanguageSwitcher({ position = 'top-right', variant = 'de
         value={lang}
         onChange={(e) => setLang(e.target.value)}
         title="Change Language"
-        className={
-          variant === 'pill'
-            ? 'bg-white/90 backdrop-blur-sm border border-slate-200 text-slate-700 text-xs font-bold rounded-full px-3 py-2 shadow-lg outline-none hover:border-clinical-400 transition-all cursor-pointer'
-            : 'bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-xl px-2.5 py-1.5 shadow-md outline-none hover:border-clinical-400 transition-all cursor-pointer'
-        }
-        style={{ minWidth: '130px' }}
+        style={{
+          background: variant === 'pill' ? 'var(--surface-2)' : 'var(--surface-3)',
+          border: '1px solid var(--border)',
+          color: 'var(--text-primary)',
+          fontSize: '12px',
+          fontWeight: 600,
+          borderRadius: variant === 'pill' ? '9999px' : '10px',
+          padding: variant === 'pill' ? '7px 14px' : '6px 10px',
+          outline: 'none',
+          cursor: 'pointer',
+          minWidth: '124px',
+          transition: 'border-color 0.18s',
+        }}
       >
         {LANGUAGES.map(l => (
-          <option key={l.code} value={l.code}>
+          <option key={l.code} value={l.code} style={{ background: '#18181d', color: '#f0ede8' }}>
             {l.native} ({l.code.toUpperCase()})
           </option>
         ))}
