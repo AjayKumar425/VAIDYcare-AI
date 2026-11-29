@@ -249,13 +249,22 @@ export default function PatientKiosk({ user }) {
   );
 
   if (showEmergency) return (
-    <div style={{position:"fixed",inset:0,zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(80,0,0,0.97)",backdropFilter:"blur(8px)",padding:24}}>
-      <div className="max-w-md w-full rounded-3xl p-8 text-center shadow-2xl border-4 border-red-500">
-        <div className="text-6xl mb-4 animate-bounce">!</div>
-        <h2 className="text-2xl font-black text-red-700 mb-2">Emergency Detected!</h2>
-        <p className="text-secondary font-semibold text-sm mb-6">Your symptoms suggest a <span className="text-red-600 font-black">medical emergency</span>. Please go to the <strong>Emergency Department immediately</strong> or call for help. Alert logged.</p>
-        <div className="text-3xl font-black text-red-600 mb-6">Emergency: 112</div>
-        <button onClick={() => setShowEmergency(false)} className="w-full py-3 rounded-2xl bg-slate-800 text-white font-bold text-sm">I understand - continue registration</button>
+    <div style={{position:"fixed",inset:0,zIndex:150,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(50,0,0,0.92)",backdropFilter:"blur(10px)",padding:24}}>
+      <div style={{maxWidth:460,width:"100%",background:"var(--surface-1)",borderRadius:28,padding:32,textAlign:"center",border:"2px solid var(--triage-red)",boxShadow:"0 0 40px rgba(255,77,77,0.3)"}}>
+        <div style={{fontSize:44,marginBottom:10}}>🚨</div>
+        <h2 style={{fontFamily:"var(--font-serif)",fontSize:"1.9rem",color:"var(--triage-red)",marginBottom:8}}>Emergency Detected!</h2>
+        <p style={{color:"var(--text-secondary)",fontWeight:500,fontSize:13.5,lineHeight:1.6,marginBottom:18}}>
+          Your symptoms suggest a <strong style={{color:"var(--triage-red)"}}>medical emergency</strong>. Please go to the <strong>Emergency Department immediately</strong> or call for help.
+        </p>
+        <div style={{fontSize:"1.75rem",fontWeight:900,color:"var(--triage-red)",marginBottom:20,letterSpacing:".02em"}}>Emergency: 112</div>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          <button type="button" onClick={() => { setShowEmergency(false); setStep(5); }} className="btn" style={{width:"100%",padding:"12px 18px",background:"var(--triage-red)",color:"#fff",fontWeight:800}}>
+            Fast-Track Emergency Token &rarr;
+          </button>
+          <button type="button" onClick={() => setShowEmergency(false)} className="btn btn-ghost" style={{width:"100%",padding:"11px 18px",fontSize:12}}>
+            I understand — continue normal intake
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -456,6 +465,68 @@ export default function PatientKiosk({ user }) {
             );
           })}
         </div>
+
+        {/* ── EMERGENCY CARE SECTION ── */}
+        <div
+          className="motion-card"
+          style={{
+            marginTop: 18,
+            padding: '16px 18px',
+            borderRadius: 18,
+            background: 'rgba(255, 77, 77, 0.10)',
+            border: '1.5px solid rgba(255, 77, 77, 0.45)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 14,
+          }}
+        >
+          <div style={{ flex: '1 1 260px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+              <span style={{
+                width: 9, height: 9, borderRadius: '50%',
+                background: 'var(--triage-red)', display: 'inline-block',
+                animation: 'pulse-soft 1.1s ease-in-out infinite',
+              }} />
+              <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--triage-red)' }}>
+                Emergency / Critical Care
+              </span>
+            </div>
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', color: 'var(--text-primary)' }}>
+              Experiencing a medical emergency?
+            </div>
+            <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2, lineHeight: 1.5 }}>
+              Chest pain, severe breathing trouble, heavy bleeding, fainting, or acute trauma — skip standard queue immediately.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setCareMode('general');
+              if (!formData.chiefComplaint) {
+                setFormData(p => ({ ...p, chiefComplaint: 'URGENT EMERGENCY: Immediate medical attention requested' }));
+              }
+              setShowEmergency(true);
+            }}
+            style={{
+              padding: '12px 20px',
+              borderRadius: 9999,
+              border: 'none',
+              cursor: 'pointer',
+              background: 'var(--triage-red)',
+              color: '#ffffff',
+              fontSize: 12.5,
+              fontWeight: 800,
+              letterSpacing: '.03em',
+              whiteSpace: 'nowrap',
+              boxShadow: '0 0 22px rgba(255, 77, 77, 0.35)',
+            }}
+          >
+            🚨 Emergency Alert (112)
+          </button>
+        </div>
+
         <div style={{display:'flex',gap:12,marginTop:24}}>
           <button type="button" onClick={() => setStep(0)} className="btn btn-ghost" style={{flex:1}}>{t('kiosk.back', 'Back')}</button>
           <button type="button" onClick={() => setStep(2)} className="btn btn-primary" style={{flex:2}}>{t('kiosk.continue','Continue')} &rarr;</button>
