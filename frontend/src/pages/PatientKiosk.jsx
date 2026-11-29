@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE } from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
 import { animateSplitText, animateStaggerCards, animateTabTransition, animateScaleIn, gsap } from '../utils/animations';
@@ -523,8 +523,8 @@ export default function PatientKiosk({ user, onOpenAccount }) {
                     {opt.tag}
                   </span>
                 </div>
-                <div style={{fontFamily:'var(--font-serif)',fontSize:'1.25rem',color: active ? 'var(--accent)' : 'var(--text-primary)',marginBottom:4}}>{opt.title}</div>
-                <div style={{fontSize:12,color:'var(--text-secondary)',lineHeight:1.55}}>{opt.desc}</div>
+                <div style={{fontFamily:'var(--font-serif)',fontSize:'1.55rem',color: active ? 'var(--accent)' : 'var(--text-primary)',marginBottom:6}}>{opt.title}</div>
+                <div style={{fontSize:15,color:'var(--text-secondary)',lineHeight:1.6}}>{opt.desc}</div>
                 {active && (
                   <div className="badge badge-accent" style={{marginTop:12,fontSize:9.5}}>
                     ✓ Selected Mode

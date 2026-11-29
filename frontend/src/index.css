@@ -56,7 +56,8 @@
   --shadow-card:  0 4px 24px rgba(0,0,0,0.6), 0 1px 3px rgba(0,0,0,0.5);
   --shadow-glow:  0 0 40px rgba(200,245,100,0.08);
 
-  font: 16.5px/162% var(--font-sans);
+  font: 18px/165% var(--font-sans);
+  font-size: 18px !important;
   letter-spacing: 0.01em;
   color: var(--text-secondary);
   background: var(--canvas);
@@ -132,9 +133,9 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-h1 { font-size: clamp(2.5rem, 6vw, 5rem); }
-h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); }
-h3 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
+h1 { font-size: clamp(2.8rem, 6vw, 5.2rem); }
+h2 { font-size: clamp(1.9rem, 3.8vw, 2.8rem); }
+h3 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
 
 p { margin: 0; }
 
@@ -262,8 +263,8 @@ code, pre {
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  padding: 13px 16px;
+  font-size: 17px;
+  padding: 14px 18px;
   outline: none;
   transition: border-color 0.15s;
   box-sizing: border-box;
@@ -440,6 +441,12 @@ code, pre {
 :root:not([data-theme="light"]) .hover\:bg-clinical-50:hover {
   background-color: var(--surface-3) !important;
 }
+
+/* ── Global readability boost for tiny utility text ── */
+.text-xs  { font-size: 0.92rem !important; line-height: 1.45 !important; }
+.text-sm  { font-size: 1.02rem !important; line-height: 1.5 !important; }
+.text-\[10px\] { font-size: 0.78rem !important; }
+.text-\[11px\] { font-size: 0.84rem !important; }
 
 /* ── Print styles ── */
 @media print {
