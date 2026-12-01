@@ -54,8 +54,11 @@ exports.submitKioskSession = async (req, res) => {
     // 1. Generate Token Number (EMG-XXXX for Emergency, V-XXXX for standard OPD)
     const tokenNumber = (isEmergency ? 'EMG-' : 'V-') + Math.floor(1000 + Math.random() * 9000);
 
-    // 2. Run Red Flag Detection on Chief Complaint & Answers
-    const combinedText = `${chiefComplaint || ''} ${Object.values(parsedAnswers).join(' ')} ${parsedSymptoms.join(' ')}`;
+    // 2. Run Red Flag Detection on Chief Complaint & Acute Answers (exclude family_history)
+    const acuteAnswers = Object.entries(parsedAnswers)
+      .filter(([k]) => k !== 'family_history' && k !== 'past_surgical_history')
+      .map(([, v]) => (Array.isArray(v) ? v.join(' ') : v));
+    const combinedText = `${chiefComplaint || ''} ${acuteAnswers.join(' ')} ${parsedSymptoms.join(' ')}`;
     const redFlags = detectRedFlags(combinedText);
     if (isEmergency && !redFlags.includes('Emergency Fast-Track Alert')) {
       redFlags.unshift('Emergency Fast-Track Alert');

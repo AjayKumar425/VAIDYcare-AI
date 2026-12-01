@@ -1,4 +1,4 @@
-﻿// backend/services/aiEngine.js
+// backend/services/aiEngine.js
 
 const RED_FLAG_RULES = [
   { test: /chest pain/i, needs: [/breath/i, /sweat/i, /left arm/i, /jaw/i], label: 'CARDIAC_EMERGENCY: Chest pain with radiating / autonomic symptoms' },
@@ -11,11 +11,17 @@ const RED_FLAG_RULES = [
   { test: /(severe abdominal pain|worst pain of my life)/i, needs: [], label: 'ACUTE_ABDOMEN: Severe acute abdominal pain' },
 ];
 
+function isNegated(text, matchIndex) {
+  const prefix = text.slice(Math.max(0, matchIndex - 28), matchIndex).toLowerCase();
+  return /\b(no|not|without|denies|denied|negative for|absence of|no evidence of|free of|clear of|rule out|ruled out)\s*$/.test(prefix);
+}
+
 function detectRedFlags(text) {
   if (!text) return [];
   const flags = [];
   for (const rule of RED_FLAG_RULES) {
-    if (rule.test.test(text)) {
+    const m = rule.test.exec(text);
+    if (m && !isNegated(text, m.index)) {
       if (rule.needs.length === 0 || rule.needs.some((n) => n.test(text))) {
         flags.push(rule.label);
       }

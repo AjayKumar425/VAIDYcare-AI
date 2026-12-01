@@ -261,17 +261,26 @@ def extract_priority_keywords(text: str) -> tuple:
                 "icon":            icon,
             }
 
-    # Step 1: RED — process longer patterns first for specificity
+    # Step 1: RED — process longer patterns first for specificity (with negation & word-boundary check)
+    def _has_positive_match(haystack: str, pat: str) -> bool:
+        escaped = re.escape(pat)
+        for m in re.finditer(rf"(?<![a-z0-9]){escaped}", haystack):
+            prefix = haystack[max(0, m.start() - 28):m.start()]
+            if re.search(r"\b(no|not|without|denies|denied|negative for|absence of|no evidence of|free of|clear of|rule out|ruled out)\s*$", prefix):
+                continue
+            return True
+        return False
+
     sorted_red = sorted(RED_KEYWORDS, key=lambda x: len(x[0]), reverse=True)
     for pattern, label, disease, icd, system, conf in sorted_red:
-        if pattern in text_lower:
+        if _has_positive_match(text_lower, pattern):
             _add(label, "RED", 3, disease, pattern, disease, icd, system, conf,
                  "#EF4444", "#FEF2F2", "#FECACA", "!")
 
     # Step 2: YELLOW — skip if already RED
     sorted_yellow = sorted(YELLOW_KEYWORDS, key=lambda x: len(x[0]), reverse=True)
     for pattern, label, disease, icd, system, conf in sorted_yellow:
-        if pattern in text_lower:
+        if _has_positive_match(text_lower, pattern):
             key = label
             if key not in found or found[key]["priority"] not in ("RED",):
                 _add(label, "YELLOW", 2, disease, pattern, disease, icd, system, conf,
@@ -453,6 +462,9 @@ def flag_keywords(req: KeywordFlagRequest):
     """
     all_text_parts = [req.chief_complaint]
     for key, val in req.interview_answers.items():
+        # Skip family_history from acute RED keyword scan so family history doesn't trigger an acute emergency
+        if key == "family_history":
+            continue
         if isinstance(val, str):
             all_text_parts.append(val)
         elif isinstance(val, list):
