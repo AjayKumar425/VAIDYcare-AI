@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE } from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
+import CameraCaptureModal from '../components/CameraCaptureModal';
 import { animateSplitText, animateStaggerCards, animateTabTransition, animateScaleIn, gsap } from '../utils/animations';
 
 const GENERAL_FLOW = [
@@ -82,6 +83,7 @@ export default function PatientKiosk({ user, onOpenAccount }) {
   const [error, setError] = useState('');
   const [showEmergency, setShowEmergency] = useState(false);
   const [isEmergencyFastTrack, setIsEmergencyFastTrack] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const slipRef = useRef(null);
   const headingRef = useRef(null);
   const cardRef = useRef(null);
@@ -969,11 +971,14 @@ export default function PatientKiosk({ user, onOpenAccount }) {
               <div className="absolute bottom-0 inset-x-0 bg-black/60 px-2 py-1 text-[10px] text-white truncate text-center">{item.name}</div>
             </div>
           ))}
-          <label className="border-2 border-dashed border-clinical-300 hover:border-clinical-500 bg-clinical-50/40 rounded-2xl flex flex-col items-center justify-center cursor-pointer aspect-square transition-all group">
-            <input type="file" accept="image/*" capture="environment" onChange={handleAddFiles} className="hidden" />
+          <button
+            type="button"
+            onClick={() => setCameraOpen(true)}
+            className="border-2 border-dashed border-clinical-300 hover:border-clinical-500 bg-clinical-50/40 rounded-2xl flex flex-col items-center justify-center cursor-pointer aspect-square transition-all group"
+          >
             <div className="w-10 h-10 rounded-full bg-clinical-600 text-white flex items-center justify-center text-xl font-bold shadow-md group-hover:scale-110 transition-transform">📷</div>
             <span className="text-xs font-bold text-accent mt-2 text-center px-1">Take Photo</span>
-          </label>
+          </button>
           <label className="border-2 border-dashed border-clinical-300 hover:border-clinical-500 bg-clinical-50/40 rounded-2xl flex flex-col items-center justify-center cursor-pointer aspect-square transition-all group">
             <input type="file" multiple accept="image/*,.pdf" onChange={handleAddFiles} className="hidden" />
             <div className="w-10 h-10 rounded-full bg-clinical-600 text-white flex items-center justify-center text-2xl font-bold shadow-md group-hover:scale-110 transition-transform">+</div>
@@ -987,6 +992,11 @@ export default function PatientKiosk({ user, onOpenAccount }) {
           <button onClick={() => { setQIndex(flow.length - 1); setStep(3); }} className="flex-1 py-3 rounded-xl border border-vaidy text-secondary text-xs font-bold">{t('kiosk.back', 'Back')}</button>
           <button onClick={() => setStep(5)} className="flex-2 flex-grow-[2] py-3 rounded-2xl btn-primary-inline font-black text-sm shadow-lg">{fileList.length > 0 ? `Continue with ${fileList.length} file(s)` : t('kiosk.skip', 'Skip') + ' & ' + t('kiosk.continue', 'Continue')} &rarr;</button>
         </div>
+        <CameraCaptureModal
+          isOpen={cameraOpen}
+          onClose={() => setCameraOpen(false)}
+          onCapture={(file) => setFileList(p => [...p, { file, preview: URL.createObjectURL(file), name: file.name }])}
+        />
       </div>
     </div>
   );

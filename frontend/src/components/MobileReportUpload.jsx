@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { API_BASE } from '../utils/api';
 import { Camera, Upload, CheckCircle2, FileText } from 'lucide-react';
+import CameraCaptureModal from './CameraCaptureModal';
 
 export default function MobileReportUpload({ token }) {
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const handleFiles = (e) => {
     if (!e.target.files) return;
@@ -101,11 +103,15 @@ export default function MobileReportUpload({ token }) {
 
             {/* Big Layman-Friendly 1-Tap Camera + Gallery Buttons */}
             <div className="grid-2" style={{ gap: 12, marginBottom: 18 }}>
-              <label className="btn btn-primary" style={{ padding: '16px 14px', cursor: 'pointer', flexDirection: 'column', gap: 6, borderRadius: 18 }}>
+              <button
+                type="button"
+                onClick={() => setCameraOpen(true)}
+                className="btn btn-primary"
+                style={{ padding: '16px 14px', cursor: 'pointer', flexDirection: 'column', gap: 6, borderRadius: 18 }}
+              >
                 <Camera size={24} />
                 <span>Take Photo</span>
-                <input type="file" accept="image/*" capture="environment" onChange={handleFiles} style={{ display: 'none' }} />
-              </label>
+              </button>
               <label className="btn btn-surface" style={{ padding: '16px 14px', cursor: 'pointer', flexDirection: 'column', gap: 6, borderRadius: 18 }}>
                 <Upload size={24} />
                 <span>Choose File / PDF</span>
@@ -164,6 +170,14 @@ export default function MobileReportUpload({ token }) {
           </>
         )}
       </div>
+      <CameraCaptureModal
+        isOpen={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={(file) => {
+          setFiles((prev) => [...prev, { file, name: file.name, preview: URL.createObjectURL(file) }]);
+          setError('');
+        }}
+      />
     </div>
   );
 }
