@@ -3,6 +3,7 @@ import PatientKiosk from './pages/PatientKiosk';
 import DoctorPortal from './pages/DoctorPortal';
 import AuthPage from './pages/AuthPage';
 import AccountView from './components/AccountView';
+import MobileReportUpload from './components/MobileReportUpload';
 import { useLanguage } from './context/LanguageContext';
 import { Contrast, LogOut, Globe, Activity, ArrowUp, ShieldCheck, Stethoscope, UserCheck, Sun, Moon, User } from 'lucide-react';
 import { animateSplitText } from './utils/animations';
@@ -60,6 +61,14 @@ export default function App() {
     setShowAccount(false);
     setCurrentUser(null);
   };
+
+  const uploadTokenParam = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('uploadToken')
+    : null;
+
+  if (uploadTokenParam) {
+    return <MobileReportUpload token={uploadTokenParam} />;
+  }
 
   if (!currentUser) {
     return <AuthPage onLoginSuccess={(user) => setCurrentUser(user)} theme={theme} onToggleTheme={toggleTheme} />;

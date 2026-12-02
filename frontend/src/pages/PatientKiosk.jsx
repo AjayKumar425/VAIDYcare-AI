@@ -425,6 +425,55 @@ export default function PatientKiosk({ user, onOpenAccount }) {
           )}
           <p className="text-[9px] text-center text-muted mt-4">Show this slip at OPD Desk. AI clinical summary synced to doctor screen.</p>
         </div>
+
+        {/* ── WHATSAPP / LAYMAN MOBILE UPLOAD CARD ── */}
+        <div
+          className="no-print"
+          style={{
+            marginTop: 14,
+            padding: 16,
+            borderRadius: 20,
+            background: 'var(--surface-1)',
+            border: '1px solid var(--border)',
+          }}
+        >
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 4 }}>
+            💬 Upload Reports via WhatsApp / Phone
+          </div>
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 12 }}>
+            Need to send a paper Rx or lab photo from a phone? Tap below to send a 1-tap camera upload link via WhatsApp.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`VAIDYcare-AI Token ${completedSession.tokenNumber} (${formData.fullName || 'Patient'}). Tap here to click & send your report photo directly to the doctor: ${window.location.origin}/?uploadToken=${completedSession.tokenNumber}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn"
+              style={{
+                flex: '1 1 200px',
+                background: '#25D366',
+                color: '#0d0d0f',
+                fontWeight: 800,
+                padding: '10px 16px',
+                fontSize: 13,
+              }}
+            >
+              💬 Send Link on WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                const url = `${window.location.origin}/?uploadToken=${completedSession.tokenNumber}`;
+                navigator.clipboard?.writeText(url);
+                alert(`Upload link copied!\n${url}`);
+              }}
+              className="btn btn-surface"
+              style={{ flex: '1 1 150px', padding: '10px 14px', fontSize: 13 }}
+            >
+              📋 Copy Upload Link
+            </button>
+          </div>
+        </div>
         <div className="flex gap-3 mt-4 no-print">
           <button type="button" onClick={() => setCompletedSession(null)} className="btn btn-ghost" style={{flex:1}}>&larr; Back</button>
           <button type="button" onClick={() => window.print()} className="btn btn-surface" style={{flex:1}}>Print Slip</button>
@@ -921,11 +970,19 @@ export default function PatientKiosk({ user, onOpenAccount }) {
             </div>
           ))}
           <label className="border-2 border-dashed border-clinical-300 hover:border-clinical-500 bg-clinical-50/40 rounded-2xl flex flex-col items-center justify-center cursor-pointer aspect-square transition-all group">
+            <input type="file" accept="image/*" capture="environment" onChange={handleAddFiles} className="hidden" />
+            <div className="w-10 h-10 rounded-full bg-clinical-600 text-white flex items-center justify-center text-xl font-bold shadow-md group-hover:scale-110 transition-transform">📷</div>
+            <span className="text-xs font-bold text-accent mt-2 text-center px-1">Take Photo</span>
+          </label>
+          <label className="border-2 border-dashed border-clinical-300 hover:border-clinical-500 bg-clinical-50/40 rounded-2xl flex flex-col items-center justify-center cursor-pointer aspect-square transition-all group">
             <input type="file" multiple accept="image/*,.pdf" onChange={handleAddFiles} className="hidden" />
             <div className="w-10 h-10 rounded-full bg-clinical-600 text-white flex items-center justify-center text-2xl font-bold shadow-md group-hover:scale-110 transition-transform">+</div>
-            <span className="text-xs font-bold text-accent mt-2">Add File</span>
+            <span className="text-xs font-bold text-accent mt-2 text-center px-1">Add File / PDF</span>
           </label>
         </div>
+        <p className="text-xs text-muted mb-4">
+          💡 <strong>Can&apos;t upload now?</strong> Tap <strong>Skip &amp; Continue</strong> — on the next screen you can send reports via <strong>WhatsApp</strong> from any phone.
+        </p>
         <div className="flex gap-3">
           <button onClick={() => { setQIndex(flow.length - 1); setStep(3); }} className="flex-1 py-3 rounded-xl border border-vaidy text-secondary text-xs font-bold">{t('kiosk.back', 'Back')}</button>
           <button onClick={() => setStep(5)} className="flex-2 flex-grow-[2] py-3 rounded-2xl btn-primary-inline font-black text-sm shadow-lg">{fileList.length > 0 ? `Continue with ${fileList.length} file(s)` : t('kiosk.skip', 'Skip') + ' & ' + t('kiosk.continue', 'Continue')} &rarr;</button>

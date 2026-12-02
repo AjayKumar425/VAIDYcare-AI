@@ -3,8 +3,75 @@ const Encounter = require('../models/Encounter');
 const { analyzeMedicalDocument } = require('../services/geminiService');
 const { detectRedFlags, buildStructuredSummary } = require('../services/aiEngine');
 const axios = require('axios');
+const fs = require('fs');
+const path = require('path');
+const FormData = require('form-data');
 
-const PYTHON_AI_URL = 'http://localhost:8000';
+const PYTHON_AI_URL = process.env.PYTHON_AI_URL || 'http://localhost:8000';
+
+/**
+ * Shared helper: run 4-tier AI document analysis on an uploaded file
+ * (Cloud Gemini/Groq -> CheXNet -> Local Heuristic Python Engine).
+ */
+async function analyzeSingleDocumentFile(file) {
+  let aiResult = null;
+  try {
+    console.log(`[Tier 1-3] Analyzing document: ${file.originalname} (${file.mimetype})`);
+    aiResult = await analyzeMedicalDocument(file.path, file.mimetype);
+  } catch (err) {
+    console.error(`[Tier 1-3] Cloud AI failed for ${file.originalname}:`, err.message);
+  }
+
+  const isPendingFallback = aiResult && aiResult.one_line_summary && aiResult.one_line_summary.includes('AI analysis pending');
+
+  if ((!aiResult || isPendingFallback) && file.mimetype && file.mimetype.startsWith('image/')) {
+    try {
+      console.log(`[Tier 4a] Running CheXNet ML on: ${file.originalname}`);
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(file.path), {
+        filename: file.originalname,
+        contentType: file.mimetype
+      });
+      const chexRes = await axios.post(`${PYTHON_AI_URL}/api/ml/analyze-xray`, formData, {
+        headers: formData.getHeaders(),
+        timeout: 25000,
+        maxContentLength: Infinity,
+        maxBodyLength: Infinity
+      });
+      if (chexRes.data && chexRes.data.predicted_condition) {
+        aiResult = chexRes.data;
+        console.log(`[Tier 4a] CheXNet SUCCESS: ${aiResult.predicted_condition}`);
+      }
+    } catch (err) {
+      console.warn(`[Tier 4a] CheXNet failed for ${file.originalname}:`, err.message);
+    }
+  }
+
+  if (!aiResult || isPendingFallback) {
+    try {
+      console.log(`[Tier 4b] Running heuristic engine on: ${file.originalname}`);
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(file.path), {
+        filename: file.originalname,
+        contentType: file.mimetype
+      });
+      const localRes = await axios.post(`${PYTHON_AI_URL}/api/ai/analyze-document`, formData, {
+        headers: formData.getHeaders(),
+        timeout: 15000,
+        maxContentLength: Infinity,
+        maxBodyLength: Infinity
+      });
+      if (localRes.data) {
+        aiResult = localRes.data;
+        console.log(`[Tier 4b] Heuristic engine SUCCESS`);
+      }
+    } catch (err) {
+      console.warn(`[Tier 4b] Heuristic engine also failed:`, err.message);
+    }
+  }
+
+  return aiResult;
+}
 
 // ─── Generate walk-in patient ID ────────────────────────────────────────────────
 // Registered patients pass their patientId; walk-ins get a W-YYYYMMDD-XXXX
@@ -77,69 +144,7 @@ exports.submitKioskSession = async (req, res) => {
 
     if (req.files && req.files.length > 0) {
       for (const file of req.files) {
-        let aiResult = null;
-
-        // ── Tier 1–3: Cloud AI Cascade (Gemini Primary → Fallback → Groq) ─────
-        try {
-          console.log(`[Tier 1-3] Analyzing document: ${file.originalname} (${file.mimetype})`);
-          aiResult = await analyzeMedicalDocument(file.path, file.mimetype);
-        } catch (err) {
-          console.error(`[Tier 1-3] Cloud AI failed for ${file.originalname}:`, err.message);
-        }
-
-        const isPendingFallback = aiResult && aiResult.one_line_summary && aiResult.one_line_summary.includes('AI analysis pending');
-
-        // ── Tier 4a: CheXNet DenseNet-121 (for radiograph/image files) ────────
-        if ((!aiResult || isPendingFallback) && file.mimetype && file.mimetype.startsWith('image/')) {
-          try {
-            console.log(`[Tier 4a] Running CheXNet ML on: ${file.originalname}`);
-            const FormData = require('form-data');
-            const fs = require('fs');
-            const formData = new FormData();
-            formData.append('file', fs.createReadStream(file.path), {
-              filename: file.originalname,
-              contentType: file.mimetype
-            });
-            const chexRes = await axios.post(`${PYTHON_AI_URL}/api/ml/analyze-xray`, formData, {
-              headers: formData.getHeaders(),
-              timeout: 25000,
-              maxContentLength: Infinity,
-              maxBodyLength: Infinity
-            });
-            if (chexRes.data && chexRes.data.predicted_condition) {
-              aiResult = chexRes.data;
-              console.log(`[Tier 4a] CheXNet SUCCESS: ${aiResult.predicted_condition}`);
-            }
-          } catch (err) {
-            console.warn(`[Tier 4a] CheXNet failed for ${file.originalname}:`, err.message);
-          }
-        }
-
-        // ── Tier 4b: Local Heuristic Python Engine (final fallback) ───────────
-        if (!aiResult || isPendingFallback) {
-          try {
-            console.log(`[Tier 4b] Running heuristic engine on: ${file.originalname}`);
-            const FormData = require('form-data');
-            const fs = require('fs');
-            const formData = new FormData();
-            formData.append('file', fs.createReadStream(file.path), {
-              filename: file.originalname,
-              contentType: file.mimetype
-            });
-            const localRes = await axios.post(`${PYTHON_AI_URL}/api/ai/analyze-document`, formData, {
-              headers: formData.getHeaders(),
-              timeout: 15000,
-              maxContentLength: Infinity,
-              maxBodyLength: Infinity
-            });
-            if (localRes.data) {
-              aiResult = localRes.data;
-              console.log(`[Tier 4b] Heuristic engine SUCCESS`);
-            }
-          } catch (err) {
-            console.warn(`[Tier 4b] Heuristic engine also failed:`, err.message);
-          }
-        }
+        const aiResult = await analyzeSingleDocumentFile(file);
 
         if (aiResult) {
           // ── Update highest risk score ──────────────────────────────────────
@@ -379,5 +384,141 @@ exports.submitKioskSession = async (req, res) => {
   } catch (err) {
     console.error('intakeController submit error:', err);
     return res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+/**
+ * Attach analyzed documents to an existing encounter by Token (for layman mobile link / staff scan)
+ */
+async function attachFilesToEncounter(encounter, files) {
+  const addedDocs = [];
+  for (const file of files) {
+    const aiResult = await analyzeSingleDocumentFile(file);
+    const docEntry = {
+      filename: file.filename,
+      original_name: file.originalname,
+      file_path: `/uploads/${file.filename}`,
+      mime_type: file.mimetype || 'image/jpeg',
+      doc_type: aiResult?.doc_type || 'RADIOLOGY_XRAY',
+      extracted_data: aiResult || { one_line_summary: 'Uploaded via mobile/WhatsApp — ready for doctor review.' }
+    };
+    encounter.documents.push(docEntry);
+    addedDocs.push(docEntry);
+
+    if (aiResult?.risk_score && aiResult.risk_score > (encounter.triage_summary?.risk_score || 0)) {
+      encounter.triage_summary.risk_score = aiResult.risk_score;
+      if (aiResult.risk_score >= 75) encounter.triage_summary.risk_level = 'SEVERE';
+      else if (aiResult.risk_score >= 45 && encounter.triage_summary.risk_level === 'SAFE') {
+        encounter.triage_summary.risk_level = 'MODERATE';
+      }
+    }
+  }
+  encounter.triage_summary.document_count = encounter.documents.length;
+  await encounter.save();
+  return addedDocs;
+}
+
+exports.uploadDocumentsByToken = async (req, res) => {
+  try {
+    const token = (req.params.token || '').trim().toUpperCase();
+    if (!token) return res.status(400).json({ success: false, message: 'Token number is required' });
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ success: false, message: 'Please attach at least one photo or report' });
+    }
+
+    const encounter = await Encounter.findOne({ token_number: token });
+    if (!encounter) return res.status(404).json({ success: false, message: `Token ${token} not found` });
+
+    const addedDocs = await attachFilesToEncounter(encounter, req.files);
+    return res.json({
+      success: true,
+      tokenNumber: encounter.token_number,
+      patientName: encounter.patient?.full_name,
+      addedCount: addedDocs.length,
+      totalDocuments: encounter.documents.length,
+      documents: addedDocs,
+      message: `${addedDocs.length} report(s) attached to ${encounter.token_number}.`
+    });
+  } catch (err) {
+    console.error('uploadDocumentsByToken error:', err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+/**
+ * WhatsApp Webhook (supports Twilio WhatsApp form-urlencoded OR JSON webhook)
+ * Matches encounter by Token in message body (e.g. V-4821 / EMG-1234) or sender phone number.
+ */
+exports.whatsappWebhook = async (req, res) => {
+  const isTwilio = typeof req.body?.From === 'string' || typeof req.body?.NumMedia !== 'undefined';
+  const reply = (text, status = 200) => {
+    if (isTwilio) {
+      res.set('Content-Type', 'text/xml');
+      return res.status(status).send(`<Response><Message>${text}</Message></Response>`);
+    }
+    return res.status(status).json({ success: status < 400, message: text });
+  };
+
+  try {
+    const bodyText = String(req.body?.Body || req.body?.text || '').trim();
+    const rawFrom = String(req.body?.From || req.body?.phone || '').replace(/^whatsapp:/i, '').trim();
+    const tokenMatch = bodyText.match(/\b(?:EMG|V)-\d{4}\b/i);
+
+    let encounter = null;
+    if (tokenMatch) {
+      encounter = await Encounter.findOne({ token_number: tokenMatch[0].toUpperCase() });
+    }
+    if (!encounter && rawFrom) {
+      const last10 = rawFrom.replace(/\D/g, '').slice(-10);
+      if (last10.length >= 6) {
+        encounter = await Encounter.findOne({ 'patient.phone': new RegExp(`${last10}$`) }).sort({ created_at: -1 });
+      }
+    }
+
+    if (!encounter) {
+      return reply('VAIDYcare-AI: Could not find your check-in token. Please include your token (e.g., V-1234) in the WhatsApp message.');
+    }
+
+    const mediaCount = parseInt(req.body?.NumMedia || (req.body?.mediaUrl ? '1' : '0'), 10);
+    if (!mediaCount || mediaCount <= 0) {
+      return reply(`VAIDYcare-AI: Token ${encounter.token_number} found for ${encounter.patient?.full_name}. Please attach a photo or PDF of your report/prescription.`);
+    }
+
+    const uploadDir = path.join(__dirname, '../uploads');
+    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+    const downloadedFiles = [];
+    for (let i = 0; i < Math.min(mediaCount, 5); i++) {
+      const mediaUrl = req.body[`MediaUrl${i}`] || req.body.mediaUrl;
+      const mimeType = req.body[`MediaContentType${i}`] || req.body.mimeType || 'image/jpeg';
+      if (!mediaUrl) continue;
+
+      const ext = mimeType.includes('pdf') ? '.pdf' : mimeType.includes('png') ? '.png' : '.jpg';
+      const filename = `wa-${Date.now()}-${i}${ext}`;
+      const destPath = path.join(uploadDir, filename);
+
+      const authHeader = (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN)
+        ? { Authorization: 'Basic ' + Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString('base64') }
+        : {};
+
+      const fileRes = await axios.get(mediaUrl, { responseType: 'arraybuffer', headers: authHeader, timeout: 20000 });
+      fs.writeFileSync(destPath, Buffer.from(fileRes.data));
+      downloadedFiles.push({
+        filename,
+        originalname: filename,
+        path: destPath,
+        mimetype: mimeType
+      });
+    }
+
+    if (downloadedFiles.length === 0) {
+      return reply('VAIDYcare-AI: No readable media attachment found. Please send a clear photo or PDF.');
+    }
+
+    await attachFilesToEncounter(encounter, downloadedFiles);
+    return reply(`VAIDYcare-AI: ${downloadedFiles.length} report(s) uploaded and analyzed for Token ${encounter.token_number} (${encounter.patient?.full_name}). Ready at Doctor Desk!`);
+  } catch (err) {
+    console.error('whatsappWebhook error:', err);
+    return reply('VAIDYcare-AI: Error processing your report. Please try again or show it at the OPD desk.', 500);
   }
 };
